@@ -51,7 +51,7 @@ export const EditarModuloDialog: React.FC<EditarModuloDialogProps> = ({
     try {
       const response = await UpdateModulo(modulo.id_modulo, {
         titulo: data.titulo,
-        descripcion: modulo.descripcion,
+        descripcion: modulo.descripcion || "",
         orden: modulo.orden,
       });
 

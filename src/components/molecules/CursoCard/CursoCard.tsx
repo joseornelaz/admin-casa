@@ -544,6 +544,7 @@ export const CursoCard: React.FC<CourseCardProps> = ({
                                 key={item.id_recurso}
                                 title={item.titulo}
                                 item={item}
+                                moduloId={module.id_modulo}
                               />
                             ))}
                           </Stack>

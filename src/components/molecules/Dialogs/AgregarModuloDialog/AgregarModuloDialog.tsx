@@ -90,7 +90,7 @@ export const AgregarModuloDialog: React.FC<AgregarModuloDialogProps> = ({
           id_curso: idCurso,
           titulo: nombreModulo.trim(),
         });
-        
+
         const createdModuleId = response?.id;
 
         let targetLeccionId: number | null = null;
@@ -135,7 +135,7 @@ export const AgregarModuloDialog: React.FC<AgregarModuloDialogProps> = ({
               }
             };
 
-            await CreateRecurso(targetLeccionId, {
+            await CreateRecurso(createdModuleId, {
               id_recurso: 0,
               id_leccion: targetLeccionId,
               titulo: recurso.nombre || "Elemento sin título",

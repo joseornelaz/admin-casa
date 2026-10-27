@@ -14,6 +14,7 @@ import { UpdateRecurso } from "../../../../services/CursosService";
 type EditarRecursoDialogProps = {
   open: boolean;
   recurso: RecursosResponse;
+  moduloId: number;
   onClose: () => void;
   onSuccess?: () => void;
 };
@@ -28,6 +29,7 @@ export const EditarRecursoDialog: React.FC<EditarRecursoDialogProps> = ({
   recurso,
   onClose,
   onSuccess,
+  moduloId,
 }) => {
   const queryClient = useQueryClient();
   const { reset } = useForm<FormValues>({
@@ -51,9 +53,11 @@ export const EditarRecursoDialog: React.FC<EditarRecursoDialogProps> = ({
   const onSubmit = async (data: { titulo: string; descripcion_html?: string; tipo_material?: string; file?: File | null }) => {
     try {
       console.log("Datos a enviar para actualizar el recurso:", data);
-      const response = await UpdateRecurso(recurso.id_recurso, {
+      const response = await UpdateRecurso(moduloId, {
+        id_leccion: recurso.id_leccion,
+        id_recurso: recurso.id_recurso,
         titulo: data.titulo,
-        descripcion_html: data.descripcion_html,
+        descripcion_html: data.descripcion_html || '',
         id_tipo_recurso: recurso.id_tipo_recurso,
         url: recurso.url || '',
         package_uuid: recurso.package_uuid || '',

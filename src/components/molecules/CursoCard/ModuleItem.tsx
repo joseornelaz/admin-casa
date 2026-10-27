@@ -17,20 +17,21 @@ import React from "react";
 import { EditarRecursoDialog } from "../Dialogs/EditarRecursoDialog/EditarRecursoDialog";
 import { useQueryClient } from "@tanstack/react-query";
 import { MODULOS_CURSOS } from "../../../types/endpoints";
+import Tooltip from "@mui/material/Tooltip";
 
 interface ModuleItemProps {
   title: string;
   item: RecursosResponse;
+  moduloId: number;
 }
 
-export const ModuleItem: React.FC<ModuleItemProps> = ({ title, item }) => {
+export const ModuleItem: React.FC<ModuleItemProps> = ({ title, item, moduloId }) => {
   const queryClient = useQueryClient();
   const [openConfirmDialog, setOpenConfirmDialog] = React.useState(false);
   const [openEditDialog, setOpenEditDialog] = React.useState(false);
 
   const handleDelete = async () => {
-    const response = await DeleteRecurso(item.id_recurso);
-    console.log('Recurso eliminado:', response);
+    await DeleteRecurso(item.id_recurso);
     await queryClient.invalidateQueries({
       queryKey: [MODULOS_CURSOS.GET_LISTAR_RECURSOS_MODULO.key],
     });
@@ -58,11 +59,21 @@ export const ModuleItem: React.FC<ModuleItemProps> = ({ title, item }) => {
         </Stack>
 
         <Stack direction="row" spacing={0.5}>
-          <IconButton size="small" onClick={handleView}><VisibilityOutlinedIcon sx={{ fontSize: 16, color: '#9CA3AF' }} /></IconButton>
-          <IconButton size="small" onClick={handleEdit}><EditOutlinedIcon sx={{ fontSize: 16, color: '#9CA3AF' }} /></IconButton>
-          <IconButton size="small"><FileDownloadOutlinedIcon sx={{ fontSize: 16, color: '#9CA3AF' }} /></IconButton>
-          <IconButton size="small"><RocketLaunchOutlinedIcon sx={{ fontSize: 16, color: '#10B981' }} /></IconButton>
-          <IconButton size="small" onClick={() => setOpenConfirmDialog(true)}><DeleteOutlineOutlinedIcon sx={{ fontSize: 16, color: '#EF4444' }} /></IconButton>
+          <Tooltip title="Ver" arrow>
+            <IconButton size="small" onClick={handleView}><VisibilityOutlinedIcon sx={{ fontSize: 16, color: '#9CA3AF' }} /></IconButton>
+          </Tooltip>
+          <Tooltip title="Editar" arrow>
+            <IconButton size="small" onClick={handleEdit}><EditOutlinedIcon sx={{ fontSize: 16, color: '#9CA3AF' }} /></IconButton>
+          </Tooltip>
+          <Tooltip title="Descargar" arrow>
+            <IconButton size="small"><FileDownloadOutlinedIcon sx={{ fontSize: 16, color: '#9CA3AF' }} /></IconButton>
+          </Tooltip>
+          <Tooltip title="Despublicar" arrow>
+            <IconButton size="small"><RocketLaunchOutlinedIcon sx={{ fontSize: 16, color: '#10B981' }} /></IconButton>
+          </Tooltip>
+          <Tooltip title="Eliminar" arrow>
+            <IconButton size="small" onClick={() => setOpenConfirmDialog(true)}><DeleteOutlineOutlinedIcon sx={{ fontSize: 16, color: '#EF4444' }} /></IconButton>
+          </Tooltip>
         </Stack>
       </Paper>
       <ConfirmDialog
@@ -76,6 +87,7 @@ export const ModuleItem: React.FC<ModuleItemProps> = ({ title, item }) => {
         open={openEditDialog}
         recurso={item}
         onClose={() => setOpenEditDialog(false)}
+        moduloId={moduloId}
       />
     </Box>
   );

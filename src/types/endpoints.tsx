@@ -62,7 +62,7 @@ export const MODULOS_CURSOS = {
     GET_LISTAR_RECURSOS_MODULO: { path: '/recursos/lecciones/:id_leccion', key: 'listar-recursos-modulo' },
 
     POST_REGISTRAR_RECURSO: { path: '/recursos/modulos/:id_modulo/leccion/:id_leccion', key: 'registrar-recurso' },
-    PUT_ACTUALIZAR_RECURSO: { path: '/recursos/:id_recurso', key: 'actualizar-recurso' },
+    PUT_ACTUALIZAR_RECURSO: { path: '/recursos/modulos/:id_modulo/leccion/:id_leccion/recurso/:id_recurso', key: 'actualizar-recurso' },
     DELETE_RECURSO: { path: '/recursos/:id_recurso', key: 'eliminar-recurso' },
 }
 
