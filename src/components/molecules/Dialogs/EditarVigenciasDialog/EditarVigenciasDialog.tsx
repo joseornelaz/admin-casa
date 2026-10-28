@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   Box,
   DialogContent,
@@ -35,11 +35,17 @@ import {
   type VigenciaFormData,
 } from "../../../../schemas/vigenciaSchema";
 import type { VigenciaPayload } from "../../../../types/Vigencias.interface";
+import type { Curso } from "../../../../types/Cursos.interface";
 
 export type EditarVigenciasDialogProps = {
   isOpen?: boolean;
   close: (isSaved: boolean) => void;
   idVigencia?: number;
+};
+
+type MateriaOption = {
+  id: number;
+  nombre: string;
 };
 
 const tipoVigenciaOptions = [
@@ -50,7 +56,7 @@ const tipoVigenciaOptions = [
 ];
 
 const defaultValues: VigenciaFormData = {
-  idMateria: 101,
+  idMateria: 0,
   nombre: "Vigencia SOI 2025",
   tipoVigencia: "Normal",
   fechaInicio: "",
@@ -67,13 +73,24 @@ export const EditarVigenciasDialog: React.FC<EditarVigenciasDialogProps> = ({
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  // Carga de materias
+  // Carga de materias (GetMaterias devuelve cursos)
   const { data: materiasData, isLoading: isLoadingMaterias } = GetMaterias({
     enabled: true,
   });
-  const materias = materiasData
-    ? [{ id: 0, nombre: "Seleccionar" }, ...materiasData]
-    : [{ id: 0, nombre: "Seleccionar" }];
+  
+  const materiasOptions = useMemo<MateriaOption[]>(() => {
+    const materias = (materiasData as Curso[] | undefined) ?? [];
+    const mapped = materias.map((curso) => ({
+      id: curso.id_curso,
+      nombre: curso.titulo,
+    }));
+    return [{ id: 0, nombre: "Seleccionar" }, ...mapped];
+  }, [materiasData]);
+
+  const materiaIds = useMemo(
+    () => materiasOptions.map((m) => m.id).filter((id) => id !== 0),
+    [materiasOptions]
+  );
 
   // Formulario con validación Zod
   const {
@@ -82,11 +99,7 @@ export const EditarVigenciasDialog: React.FC<EditarVigenciasDialogProps> = ({
     formState: { errors },
     reset,
   } = useForm<VigenciaFormData>({
-    resolver: zodResolver(
-      VigenciaFormSchema(
-        materias.map((m: { id: number; nombre: string }) => m.id).filter((id: number) => id !== 0)
-      )
-    ),
+    resolver: zodResolver(VigenciaFormSchema(materiaIds)),
     defaultValues,
     mode: "onTouched",
   });
@@ -104,7 +117,7 @@ export const EditarVigenciasDialog: React.FC<EditarVigenciasDialogProps> = ({
   useEffect(() => {
     if (open && isSuccess && vigenciaData) {
       reset({
-        idMateria: vigenciaData.idMateria ?? 101,
+        idMateria: vigenciaData.idMateria ?? 0,
         nombre: vigenciaData.nombre ?? "",
         tipoVigencia: vigenciaData.tipoVigencia ?? "Normal",
         fechaInicio: vigenciaData.fechaInicio ?? "",
@@ -228,7 +241,7 @@ export const EditarVigenciasDialog: React.FC<EditarVigenciasDialogProps> = ({
                     disabled={isLoadingMaterias}
                     sx={{ borderRadius: "8px" }}
                   >
-                    {materias.map((item) => (
+                    {materiasOptions.map((item) => (
                       <MenuItem key={item.id} value={item.id}>
                         {item.nombre}
                       </MenuItem>
@@ -395,7 +408,7 @@ export const EditarVigenciasDialog: React.FC<EditarVigenciasDialogProps> = ({
               )}
             />
 
-            {/* Separador con círculo en el centro: — o — */}
+            {/* Separador con círculo en el centro */}
             <Box
               sx={{
                 display: "flex",

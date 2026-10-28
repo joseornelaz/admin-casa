@@ -10,6 +10,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import { Controller, useForm } from "react-hook-form";
 import type { RecursosResponse } from '../../../../types/Cursos.interface';
+import { useTheme } from '@mui/material/styles';
 
 type ActividadForoFormProps = {
     onClose: () => void;
@@ -19,14 +20,23 @@ type ActividadForoFormProps = {
     recursoData?: RecursosResponse;
 }
 
+type FormValues = {
+  titulo: string;
+  descripcion_html: string;
+  tipo_material: string;
+};
+
 export const ActividadForoForm: React.FC<ActividadForoFormProps> = ({ onClose, onBack, onSubmit, recursoData, isEditMode = false }) => {
+  const theme = useTheme();
+  const errorColor = theme.palette.error.main; // Color de error del tema
   const [isSaving, setIsSaving] = React.useState(false);
-  const { control, handleSubmit, reset } = useForm({
+  const { control, handleSubmit, reset, formState: { errors } } = useForm<FormValues>({
       defaultValues: recursoData || {
           titulo: '',
           descripcion_html: '',
-          tipo_material: '',
+          tipo_material: 'web',
       },
+      mode: 'onSubmit',
   });
 
   useEffect(() => {
@@ -51,9 +61,14 @@ export const ActividadForoForm: React.FC<ActividadForoFormProps> = ({ onClose, o
 
   const handleSave = () => {
       setIsSaving(true);
-      handleSubmit((data) => {
+      handleSubmit(
+        (data) => {
           if(onSubmit) onSubmit(data);
-      })();
+        },
+        () => {
+          setIsSaving(false);
+        }
+      )();
   }
 
   return (
@@ -87,7 +102,10 @@ export const ActividadForoForm: React.FC<ActividadForoFormProps> = ({ onClose, o
         <Controller
             name="titulo"
             control={control}
-            render={({ field }) => (
+            rules={{ required: true }}
+            render={({ field }) => {
+              const hasError = !!errors.titulo;
+              return (
                 <TextField
                     {...field}
                     id="titulo"
@@ -95,6 +113,8 @@ export const ActividadForoForm: React.FC<ActividadForoFormProps> = ({ onClose, o
                     fullWidth
                     variant="outlined"
                     size="medium"
+                    error={hasError}
+                    helperText={hasError ? "Este campo es requerido" : ""}
                     sx={{
                         mb:0,
                         '& .MuiOutlinedInput-root': {
@@ -103,17 +123,21 @@ export const ActividadForoForm: React.FC<ActividadForoFormProps> = ({ onClose, o
                         }
                     }}
                 />
-            )}
+              );
+            }}
         />
 
         <Box>
-          <Typography variant="caption" sx={{ color: '#6B7280', fontWeight: 600, display: 'block', mb: 0.8 }}>
-            Contenido HTML
+          <Typography variant="caption" sx={{ color: errors.descripcion_html ? errorColor : '#6B7280', fontWeight: 600, display: 'block', mb: 0.8 }}>
+            Contenido HTML *
           </Typography>
           <Controller
             name="descripcion_html"
             control={control}
-            render={({ field }) => (
+            rules={{ required: true }}
+            render={({ field }) => {
+              const hasError = !!errors.descripcion_html;
+              return (
                 <TextField
                     {...field}
                     id="descripcion_html"
@@ -122,22 +146,29 @@ export const ActividadForoForm: React.FC<ActividadForoFormProps> = ({ onClose, o
                     size="medium"
                     multiline
                     rows={5}
+                    error={hasError}
                     placeholder="Pega o escribe el contenido HTML aquí..."
                     sx={{
                         mb:0,
                         '& .MuiOutlinedInput-root': {
                             borderRadius: '12px',
                             backgroundColor: '#FAFAFA',
-                            fontFamily: 'monospace',
                             fontSize: '0.875rem'
                         }
                     }}
                 />
-                )}
-            />
-          <Typography variant="caption" sx={{ color: '#9CA3AF', display: 'block', mt: 1, fontSize: '0.75rem' }}>
-            Copia y pega el HTML del contenido; se renderizará directamente para el alumno.
-          </Typography>
+              );
+            }}
+          />
+          {errors.descripcion_html ? (
+            <Typography variant="caption" sx={{ color: errorColor, display: 'block', mt: 0.5, fontSize: '0.75rem' }}>
+              Este campo es requerido
+            </Typography>
+          ) : (
+            <Typography variant="caption" sx={{ color: '#9CA3AF', display: 'block', mt: 1, fontSize: '0.75rem' }}>
+              Copia y pega el HTML del contenido; se renderizará directamente para el alumno.
+            </Typography>
+          )}
         </Box>
 
         {/* Botones de Acción */}
@@ -183,4 +214,4 @@ export const ActividadForoForm: React.FC<ActividadForoFormProps> = ({ onClose, o
       </Stack>
     </Box>
   );
-}
+};

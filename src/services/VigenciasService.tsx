@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { apiClient } from "./ApiConfiguration/httpClient";
-import { GRUPOS_VIGENCIAS, PERIODOS_INSCRIPCION } from "../types/endpoints";
+import { GRUPOS_VIGENCIAS } from "../types/endpoints";
 import type { VigenciaPayload } from "../types/Vigencias.interface";
 import { VigenciasMock } from "../mockdata/VigenciasMock";
 

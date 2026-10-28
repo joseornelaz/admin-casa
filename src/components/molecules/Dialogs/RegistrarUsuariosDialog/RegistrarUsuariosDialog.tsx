@@ -17,7 +17,7 @@ import CheckIcon from "@mui/icons-material/Check";
 import { Dialog } from "../../../atoms/Dialog/Dialog";
 import { useNotification } from "../../../../providers/NotificationProvider";
 import type { EstadoUsuario, NivelAcceso, NuevoUsuario, RolUsuario, TipoUsuario } from "../../../../types/Usuario.interface";
-import { createButtonSx, fieldSx, primaryButtonSx, secondaryButtonSx } from "@styles";
+import { createButtonSx, primaryButtonSx, secondaryButtonSx } from "@styles";
 
 export type RegistrarUsuariosDialogProps = {
   isOpen?: boolean;
@@ -530,10 +530,6 @@ type StepAsignacionProps = {
   form: FormState;
   update: UpdateForm;
 };
-
-const selectPlaceholderSx = {
-  color: "#9CA3AF",
-} as const;
 
 const StepAsignacion: React.FC<StepAsignacionProps> = ({ form, update }) => (
   <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
