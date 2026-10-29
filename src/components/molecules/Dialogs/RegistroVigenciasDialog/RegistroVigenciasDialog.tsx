@@ -235,8 +235,9 @@ export const RegistroVigenciasDialog: React.FC<VigenciaDialogProps> = ({
     }
   };
 
-  const handleImportExcel = () => {
-    showNotification("Carga desde archivo Excel seleccionada", "info");
+  const handleImportExcel = (data: any) => {
+    // showNotification("Carga desde archivo Excel seleccionada", "info");
+    console.log("Datos importados desde Excel:", data);
   };
 
   return (
@@ -305,7 +306,7 @@ export const RegistroVigenciasDialog: React.FC<VigenciaDialogProps> = ({
           {/* Banner Importar desde Excel */}
           {
             currentStep === 1 && (
-              <ImportExcelBanner onClick={handleImportExcel} />
+              <ImportExcelBanner onDataLoaded={handleImportExcel} />
             )
           }
 

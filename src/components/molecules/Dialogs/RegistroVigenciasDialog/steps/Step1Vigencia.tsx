@@ -1,5 +1,6 @@
 import React from "react";
 import {
+  Autocomplete,
   Box,
   Divider,
   FormControl,
@@ -18,6 +19,7 @@ import "dayjs/locale/es";
 import Button from "../../../../atoms/Button/Button";
 import type { RegistroVigenciaFormData } from "../types";
 import { tipoGrupoOptions } from "../../../../../types/Grupos.interface";
+import { textFieldAutocompleteSx } from "@styles";
 
 export interface Step1VigenciaProps {
   control: Control<RegistroVigenciaFormData>;
@@ -45,30 +47,40 @@ export const Step1Vigencia: React.FC<Step1VigenciaProps> = ({
       <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>       
 
         {/* Materia */}
+
         <Controller
           name="idMateria"
           control={control}
-          render={({ field }) => (
-            <FormControl fullWidth error={!!errors.idMateria}>
-              <InputLabel id="materia-label">Materia</InputLabel>
-              <Select
-                {...field}
-                labelId="materia-label"
-                label="Materia"
-                disabled={isLoadingMaterias}
-                sx={{ borderRadius: "8px" }}
-              >
-                {materias.map((item) => (
-                  <MenuItem key={item.id_curso} value={item.id_curso}>
-                    {item.titulo}
-                  </MenuItem>
-                ))}
-              </Select>
-              {errors.idMateria && (
-                <FormHelperText>{errors.idMateria.message}</FormHelperText>
-              )}
-            </FormControl>
-          )}
+          render={({ field }) => {
+            // Buscar la opción actualmente seleccionada en base al ID
+            const selectedOption = materias.find((item) => item.id_curso === field.value) || null;
+
+            return (
+              <Autocomplete
+                options={materias}
+                loading={isLoadingMaterias}
+                // Qué propiedad del objeto se muestra como texto
+                getOptionLabel={(option) => option.titulo}
+                // Cómo comparar si dos opciones son iguales
+                isOptionEqualToValue={(option, value) => option.id_curso === value.id_curso}
+                value={selectedOption}
+                onChange={(_, newValue) => {
+                  // Guardar en el formulario el id_curso (o null si limpian el campo)
+                  field.onChange(newValue ? newValue.id_curso : null);
+                }}
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    label="Materia"
+                    placeholder="Buscar materia..."
+                    error={!!errors.idMateria}
+                    helperText={errors.idMateria?.message}
+                    sx={textFieldAutocompleteSx}
+                  />
+                )}
+              />
+            );
+          }}
         />
 
         {/* Nombre de la Vigencia */}
@@ -195,27 +207,36 @@ export const Step1Vigencia: React.FC<Step1VigenciaProps> = ({
         <Controller
           name="tutor"
           control={control}
-          render={({ field }) => (
-            <FormControl fullWidth error={!!errors.tutor}>
-              <InputLabel id="tutor-label">Tutor *</InputLabel>
-              <Select
-                {...field}
-                disabled={isLoadingTutores}
-                labelId="tutor-label"
-                label="Tutor *"
-                sx={{ borderRadius: "8px" }}
-              >
-                {tutores.map((item) => (
-                  <MenuItem key={item.id} value={item.id}>
-                    {item.nombre}
-                  </MenuItem>
-                ))}
-              </Select>
-              {errors.tutor && (
-                <FormHelperText>{errors.tutor.message}</FormHelperText>
-              )}
-            </FormControl>
-          )}
+          render={({ field }) => {
+
+            const selectedOption = tutores.find((item) => item.id === field.value) || null;
+
+            return (
+              <Autocomplete
+                options={tutores}
+                loading={isLoadingTutores}
+                // Qué propiedad del objeto se muestra como texto
+                getOptionLabel={(option) => option.nombre}
+                // Cómo comparar si dos opciones son iguales
+                isOptionEqualToValue={(option, value) => option.id === value.id}
+                value={selectedOption}
+                onChange={(_, newValue) => {
+                  // Guardar en el formulario el id_curso (o null si limpian el campo)
+                  field.onChange(newValue ? newValue.id : null);
+                }}
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    label="Tutor"
+                    placeholder="Buscar tutor..."
+                    error={!!errors.tutor}
+                    helperText={errors.tutor?.message}
+                    sx={textFieldAutocompleteSx}
+                  />
+                )}
+              />
+            );
+          }}
         />
 
         {/* Fechas de inicio y fin en fila */}

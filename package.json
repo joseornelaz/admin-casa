@@ -30,6 +30,7 @@
     "react-hook-form": "^7.63.0",
     "react-imask": "^7.6.1",
     "react-router-dom": "^7.9.1",
+    "read-excel-file": "^9.3.13",
     "vite-plugin-svgr": "^4.5.0",
     "zod": "^4.1.11"
   },

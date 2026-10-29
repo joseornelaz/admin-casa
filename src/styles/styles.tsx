@@ -179,3 +179,12 @@ export const createButtonSx = {
     backgroundColor: "#15803D",
   },
 } as const;
+
+export const textFieldAutocompleteSx = {
+  "& .MuiOutlinedInput-root": {
+    borderRadius: "8px",
+    paddingTop: "0px",
+    paddingBottom: "0px",
+    height: "40px", // Altura estándar exacta de TextField/Select en MUI
+  },
+}
