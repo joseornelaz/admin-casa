@@ -20,6 +20,7 @@ import { useAuth } from "../../../../hooks";
 import { loginSchema, type LoginFormData } from "../../../../schemas/authSchema";
 import { AppRoutingPaths } from "@constants";
 import { useNotification } from "../../../../providers/NotificationProvider";
+import { forgotPassword, confirmNewPassword } from "../../../../services/AuthService";
 
 const GoogleIcon: React.FC = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" style={{ marginRight: 8 }}>
@@ -47,13 +48,21 @@ export const Login: React.FC = () => {
   const { showNotification } = useNotification();
   const navigate = useNavigate();
 
-  // Mode: 'login' | 'forgot'
-  const [viewMode, setViewMode] = useState<"login" | "forgot">("login");
+  // Mode: 'login' | 'forgot' | 'reset'
+  const [viewMode, setViewMode] = useState<"login" | "forgot" | "reset">("login");
   const [showPassword, setShowPassword] = useState(false);
 
-  // Forgot password email state
+  // Forgot password email/username state
   const [forgotEmail, setForgotEmail] = useState("");
-  const [codeSent, setCodeSent] = useState(false);
+  const [isSendingCode, setIsSendingCode] = useState(false);
+
+  // Reset password states (Vista con código de verificación)
+  const [verificationCode, setVerificationCode] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [isResetting, setIsResetting] = useState(false);
 
   const { register, handleSubmit, formState: { errors }, } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
@@ -75,14 +84,108 @@ export const Login: React.FC = () => {
     }
   };
 
-  const handleSendCode = (e: React.FormEvent) => {
+  const handleSendCode = async (e: React.FormEvent) => {
     e.preventDefault();
-    setCodeSent(true);
-    setTimeout(() => {
-      setCodeSent(false);
-      setViewMode("login");
-    }, 2000);
+    if (!forgotEmail.trim()) {
+      showNotification("Por favor ingresa tu usuario o correo electrónico", "warning");
+      return;
+    }
+    try {
+      setIsSendingCode(true);
+      await forgotPassword(forgotEmail.trim());
+      showNotification("Código de verificación enviado correctamente", "success");
+      setViewMode("reset");
+    } catch (error: any) {
+      showNotification(
+        error?.response?.data?.message || error?.message || "Error al enviar el código de verificación",
+        "error"
+      );
+    } finally {
+      setIsSendingCode(false);
+    }
   };
+
+  const handleResendCode = async () => {
+    if (!forgotEmail.trim()) {
+      showNotification("Ingresa tu correo o usuario para reenviar el código", "warning");
+      setViewMode("forgot");
+      return;
+    }
+    try {
+      await forgotPassword(forgotEmail.trim());
+      showNotification("Se ha reenviado un nuevo código a " + forgotEmail, "info");
+    } catch (error: any) {
+      showNotification(
+        error?.response?.data?.message || error?.message || "Error al reenviar el código",
+        "error"
+      );
+    }
+  };
+
+  const handleResetPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!verificationCode.trim()) {
+      showNotification("Por favor ingresa el código de verificación", "warning");
+      return;
+    }
+
+    if (newPassword.length < 8) {
+      showNotification("La contraseña debe tener al menos 8 caracteres", "warning");
+      return;
+    }
+
+    if (!/\d/.test(newPassword)) {
+      showNotification("La contraseña debe incluir al menos 1 número (0-9)", "warning");
+      return;
+    }
+
+    if (!/[!@#$%^&*(),.?":{}|<>]/.test(newPassword)) {
+      showNotification("La contraseña debe incluir al menos 1 carácter especial (!, @, #, $, %, ^, &, *)", "warning");
+      return;
+    }
+
+    if (!/[A-Z]/.test(newPassword)) {
+      showNotification("La contraseña debe incluir al menos 1 letra mayúscula (A-Z)", "warning");
+      return;
+    }
+
+    if (!/[a-z]/.test(newPassword)) {
+      showNotification("La contraseña debe incluir al menos 1 letra minúscula (a-z)", "warning");
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      showNotification("Las contraseñas no coinciden", "warning");
+      return;
+    }
+
+    try {
+      setIsResetting(true);
+      await confirmNewPassword({
+        username: forgotEmail.trim(),
+        newPassword,
+        confirmationCode: verificationCode.trim(),
+      });
+      showNotification("Contraseña restablecida exitosamente. Ya puedes iniciar sesión.", "success");
+      setVerificationCode("");
+      setNewPassword("");
+      setConfirmPassword("");
+      setForgotEmail("");
+      setViewMode("login");
+    } catch (error: any) {
+      showNotification(
+        error?.response?.data?.message || error?.message || "Error al restablecer la contraseña",
+        "error"
+      );
+    } finally {
+      setIsResetting(false);
+    }
+  };
+
+  const isFormComplete = Boolean(
+    verificationCode.trim() && newPassword.trim() && confirmPassword.trim()
+  );
 
   return (
     <Box
@@ -135,7 +238,7 @@ export const Login: React.FC = () => {
         </Stack>
 
         {/* VISTA 1: INICIAR SESIÓN */}
-        {viewMode === "login" ? (
+        {viewMode === "login" && (
           <Box
             component="form"
             onSubmit={handleSubmit(onSubmit)}
@@ -336,8 +439,10 @@ export const Login: React.FC = () => {
               </Button>
             </Stack>
           </Box>
-        ) : (
-          /* VISTA 2: RECUPERAR CONTRASEÑA */
+        )}
+
+        {/* VISTA 2: RECUPERAR CONTRASEÑA */}
+        {viewMode === "forgot" && (
           <Box
             component="form"
             onSubmit={handleSendCode}
@@ -370,7 +475,7 @@ export const Login: React.FC = () => {
               Recuperar contraseña
             </Typography>
             <Typography variant="body2" sx={{ color: "#9CA3AF", mb: 3.5, fontSize: "0.85rem", lineHeight: 1.4 }}>
-              Ingresa tu correo institucional y te enviaremos un código de verificación.
+              Ingresa tu nombre de usuario o correo y te enviaremos un código de verificación.
             </Typography>
 
             <Stack spacing={2.5}>
@@ -385,14 +490,15 @@ export const Login: React.FC = () => {
                     fontSize: "0.78rem",
                   }}
                 >
-                  Correo electrónico
+                  Usuario o Correo electrónico
                 </Typography>
                 <TextField
                   fullWidth
                   size="small"
-                  placeholder="nombre@institucion.edu.mx"
+                  placeholder="Usuario o correo"
                   value={forgotEmail}
                   onChange={(e) => setForgotEmail(e.target.value)}
+                  disabled={isSendingCode}
                   sx={{
                     backgroundColor: "#FFFFFF",
                     borderRadius: "10px",
@@ -410,6 +516,7 @@ export const Login: React.FC = () => {
                 type="submit"
                 fullWidth
                 variant="contained"
+                disabled={isSendingCode}
                 sx={{
                   backgroundColor: "#FFFFFF",
                   color: "#111827",
@@ -423,8 +530,330 @@ export const Login: React.FC = () => {
                   },
                 }}
               >
-                {codeSent ? "Código enviado ✓" : "Enviar código"}
+                {isSendingCode ? (
+                  <CircularProgress size={20} sx={{ color: "#9CA3AF" }} />
+                ) : (
+                  "Enviar código"
+                )}
               </Button>
+            </Stack>
+          </Box>
+        )}
+
+        {/* VISTA 3: RESTABLECER CONTRASEÑA CON CÓDIGO (COMO LA IMAGEN) */}
+        {viewMode === "reset" && (
+          <Box
+            component="form"
+            onSubmit={handleResetPassword}
+            noValidate
+            sx={{
+              width: "100%",
+              maxWidth: "380px",
+              mx: "auto",
+              my: "auto",
+              maxHeight: { xs: "calc(100vh - 100px)", md: "calc(100vh - 120px)" },
+              overflowY: "auto",
+              pr: 0.5,
+              "&::-webkit-scrollbar": {
+                width: "4px",
+              },
+              "&::-webkit-scrollbar-thumb": {
+                backgroundColor: "rgba(255, 255, 255, 0.2)",
+                borderRadius: "4px",
+              },
+            }}
+          >
+            {/* Volver a enviar código */}
+            <Typography
+              onClick={() => setViewMode("forgot")}
+              sx={{
+                color: "#9CA3AF",
+                fontSize: "0.78rem",
+                fontWeight: 500,
+                cursor: "pointer",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 0.5,
+                mb: 2,
+                "&:hover": { color: "#FFFFFF" },
+              }}
+            >
+              ‹ Volver a ingresar usuario
+            </Typography>
+
+            {/* TÍTULO AZUL Y CENTRADO */}
+            <Typography
+              variant="h5"
+              sx={{
+                fontWeight: 800,
+                textAlign: "center",
+                fontSize: { xs: "1.45rem", sm: "1.7rem" },
+                lineHeight: 1.25,
+                mb: 1.8,
+              }}
+            >
+              Te hemos enviado un<br />email con un código
+            </Typography>
+
+            {/* SUBTÍTULO CENTRADO */}
+            <Typography
+              variant="body2"
+              sx={{
+                color: "#D1D5DB",
+                textAlign: "center",
+                fontSize: "0.82rem",
+                lineHeight: 1.45,
+                mb: 2.2,
+              }}
+            >
+              Si no encuentras el mensaje en tu bandeja principal, revisa las bandejas de spam y promociones.
+            </Typography>
+
+            {/* TEXTO DE REGLAS DE SEGURIDAD */}
+            <Typography
+              variant="body2"
+              sx={{
+                color: "#F3F4F6",
+                fontWeight: 600,
+                fontSize: "0.82rem",
+                lineHeight: 1.4,
+                mb: 1,
+              }}
+            >
+              Tu nueva contraseña debe cumplir con los siguientes puntos de seguridad:
+            </Typography>
+
+            {/* LISTA DE PUNTOS DE SEGURIDAD */}
+            <Box
+              component="ul"
+              sx={{
+                m: 0,
+                pl: 2.5,
+                mb: 2.5,
+                color: "#D1D5DB",
+                fontSize: "0.78rem",
+                lineHeight: 1.5,
+                "& li": {
+                  mb: 0.4,
+                },
+              }}
+            >
+              <li>
+                <Box component="span" sx={{ fontWeight: 600, color: "#FFFFFF" }}>
+                  Longitud Mínima:
+                </Box>{" "}
+                Tu contraseña debe tener al menos 8 caracteres.
+              </li>
+              <li>
+                <Box component="span" sx={{ fontWeight: 600, color: "#FFFFFF" }}>
+                  Complejidad Requerida:
+                </Box>{" "}
+                Tu contraseña debe incluir al menos:
+                <Box component="ul" sx={{ pl: 2, mt: 0.4, listStyleType: "disc" }}>
+                  <li>1 número (por ejemplo, 0-9)</li>
+                  <li>1 carácter especial (por ejemplo, !, @, #, $, %, ^, &, *)</li>
+                  <li>1 letra mayúscula (por ejemplo, A-Z)</li>
+                  <li>1 letra minúscula (por ejemplo, a-z)</li>
+                </Box>
+              </li>
+            </Box>
+
+            {/* CAMPOS DEL FORMULARIO */}
+            <Stack spacing={1.8}>
+              {/* Campo 1: Código de verificación */}
+              <TextField
+                fullWidth
+                size="small"
+                placeholder="Código de verificación"
+                value={verificationCode}
+                onChange={(e) => setVerificationCode(e.target.value)}
+                disabled={isResetting}
+                sx={{
+                  backgroundColor: "#FFFFFF",
+                  borderRadius: "8px",
+                  "& .MuiOutlinedInput-root": {
+                    borderRadius: "8px",
+                    color: "#111827",
+                    fontSize: "0.875rem",
+                    "& fieldset": {
+                      borderColor: "#D1D5DB",
+                    },
+                    "&:hover fieldset": {
+                      borderColor: "#9CA3AF",
+                    },
+                    "&.Mui-focused fieldset": {
+                      borderColor: "#2563EB",
+                    },
+                  },
+                  "& .MuiInputBase-input::placeholder": {
+                    color: "#6B7280",
+                    opacity: 0.9,
+                  },
+                }}
+              />
+
+              {/* Campo 2: Nueva contraseña */}
+              <TextField
+                fullWidth
+                size="small"
+                type={showNewPassword ? "text" : "password"}
+                placeholder="Nueva contraseña"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                disabled={isResetting}
+                slotProps={{
+                  input: {
+                    endAdornment: (
+                      <InputAdornment position="end">
+                        <IconButton
+                          aria-label="toggle new password visibility"
+                          onClick={() => setShowNewPassword((show) => !show)}
+                          edge="end"
+                          size="small"
+                          sx={{ color: "#6B7280" }}
+                        >
+                          {showNewPassword ? (
+                            <VisibilityOff fontSize="small" />
+                          ) : (
+                            <Visibility fontSize="small" />
+                          )}
+                        </IconButton>
+                      </InputAdornment>
+                    ),
+                  },
+                }}
+                sx={{
+                  backgroundColor: "#FFFFFF",
+                  borderRadius: "8px",
+                  "& .MuiOutlinedInput-root": {
+                    borderRadius: "8px",
+                    color: "#111827",
+                    fontSize: "0.875rem",
+                    "& fieldset": {
+                      borderColor: "#D1D5DB",
+                    },
+                    "&:hover fieldset": {
+                      borderColor: "#9CA3AF",
+                    },
+                    "&.Mui-focused fieldset": {
+                      borderColor: "#2563EB",
+                    },
+                  },
+                  "& .MuiInputBase-input::placeholder": {
+                    color: "#6B7280",
+                    opacity: 0.9,
+                  },
+                }}
+              />
+
+              {/* Campo 3: Confirmar Contraseña */}
+              <TextField
+                fullWidth
+                size="small"
+                type={showConfirmPassword ? "text" : "password"}
+                placeholder="Confirmar Contraseña"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                disabled={isResetting}
+                slotProps={{
+                  input: {
+                    endAdornment: (
+                      <InputAdornment position="end">
+                        <IconButton
+                          aria-label="toggle confirm password visibility"
+                          onClick={() => setShowConfirmPassword((show) => !show)}
+                          edge="end"
+                          size="small"
+                          sx={{ color: "#6B7280" }}
+                        >
+                          {showConfirmPassword ? (
+                            <VisibilityOff fontSize="small" />
+                          ) : (
+                            <Visibility fontSize="small" />
+                          )}
+                        </IconButton>
+                      </InputAdornment>
+                    ),
+                  },
+                }}
+                sx={{
+                  backgroundColor: "#FFFFFF",
+                  borderRadius: "8px",
+                  "& .MuiOutlinedInput-root": {
+                    borderRadius: "8px",
+                    color: "#111827",
+                    fontSize: "0.875rem",
+                    "& fieldset": {
+                      borderColor: "#D1D5DB",
+                    },
+                    "&:hover fieldset": {
+                      borderColor: "#9CA3AF",
+                    },
+                    "&.Mui-focused fieldset": {
+                      borderColor: "#2563EB",
+                    },
+                  },
+                  "& .MuiInputBase-input::placeholder": {
+                    color: "#6B7280",
+                    opacity: 0.9,
+                  },
+                }}
+              />
+
+              {/* Botón: Restablecer Contraseña */}
+              <Button
+                type="submit"
+                fullWidth
+                variant="contained"
+                disabled={!isFormComplete || isResetting}
+                sx={{
+                  backgroundColor: isFormComplete ? "#2563EB" : "#E0E0E0",
+                  color: isFormComplete ? "#FFFFFF" : "#8E8E93",
+                  textTransform: "none",
+                  borderRadius: "8px",
+                  fontWeight: 600,
+                  py: 1.1,
+                  fontSize: "0.875rem",
+                  boxShadow: "none",
+                  mt: 0.5,
+                  "&:hover": {
+                    backgroundColor: isFormComplete ? "#1D4ED8" : "#E0E0E0",
+                    boxShadow: "none",
+                  },
+                  "&.Mui-disabled": {
+                    backgroundColor: "#E0E0E0",
+                    color: "#8E8E93",
+                  },
+                }}
+              >
+                {isResetting ? (
+                  <CircularProgress size={20} sx={{ color: "#FFFFFF" }} />
+                ) : (
+                  "Restablecer Contraseña"
+                )}
+              </Button>
+
+              {/* Opción de reenviar código */}
+              <Box sx={{ textAlign: "center", pt: 0.8 }}>
+                <Typography
+                  variant="caption"
+                  sx={{ color: "#9CA3AF", fontSize: "0.75rem" }}
+                >
+                  ¿No recibiste el código?{" "}
+                  <Box
+                    component="span"
+                    onClick={handleResendCode}
+                    sx={{
+                      color: "#3B82F6",
+                      fontWeight: 600,
+                      cursor: "pointer",
+                      "&:hover": { textDecoration: "underline" },
+                    }}
+                  >
+                    Reenviar código
+                  </Box>
+                </Typography>
+              </Box>
             </Stack>
           </Box>
         )}

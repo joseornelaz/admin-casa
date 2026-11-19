@@ -101,8 +101,10 @@ export const GlobalSidenav: React.FC<GlobalSidenavProps> = ({
 
   const handleLogout = async () => {
     setIsLogoutDialogOpen(false);
+    const savedTheme = localStorage.getItem("themeMode");
     await logout();
     localStorage.clear();
+    if (savedTheme) localStorage.setItem("themeMode", savedTheme);
     navigate("/");
   };
 
@@ -111,8 +113,8 @@ export const GlobalSidenav: React.FC<GlobalSidenavProps> = ({
       sx={{
         width: isCollapsed ? "68px" : "250px",
         height: "100%",
-        backgroundColor: "#111315",
-        color: "#FFFFFF",
+        backgroundColor: "background.paper",
+        color: "text.primary",
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
@@ -120,7 +122,8 @@ export const GlobalSidenav: React.FC<GlobalSidenavProps> = ({
         py: 2,
         boxSizing: "border-box",
         flexShrink: 0,
-        borderRight: "1px solid rgba(255, 255, 255, 0.08)",
+        borderRight: "1px solid",
+        borderColor: "divider",
         userSelect: "none",
         position: "relative",
         transition: "all 0.25s cubic-bezier(0.4, 0, 0.2, 1)",
@@ -135,14 +138,18 @@ export const GlobalSidenav: React.FC<GlobalSidenavProps> = ({
           top: 14,
           right: -13,
           zIndex: 1200,
-          backgroundColor: "#1F2937",
-          color: "#FFFFFF",
-          border: "1px solid rgba(255, 255, 255, 0.2)",
-          boxShadow: "0px 2px 8px rgba(0, 0, 0, 0.4)",
+          backgroundColor: (theme) => (theme.palette.mode === "dark" ? "#1F2937" : "#FFFFFF"),
+          color: "text.primary",
+          border: "1px solid",
+          borderColor: "divider",
+          boxShadow: (theme) =>
+            theme.palette.mode === "dark"
+              ? "0px 2px 8px rgba(0, 0, 0, 0.4)"
+              : "0px 2px 8px rgba(0, 0, 0, 0.12)",
           width: 26,
           height: 26,
           "&:hover": {
-            backgroundColor: "#374151",
+            backgroundColor: (theme) => (theme.palette.mode === "dark" ? "#374151" : "#F3F4F6"),
           },
         }}
       >
@@ -164,17 +171,19 @@ export const GlobalSidenav: React.FC<GlobalSidenavProps> = ({
                 sx={{
                   width: 38,
                   height: 38,
-                  backgroundColor: "#191B20",
-                  color: "#FFFFFF",
+                  backgroundColor: (theme) =>
+                    theme.palette.mode === "dark" ? "#191B20" : "#F3F4F6",
+                  color: "text.primary",
                   fontWeight: 800,
                   fontSize: "0.85rem",
                   borderRadius: "10px",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  border: "1px solid rgba(255, 255, 255, 0.12)",
+                  border: "1px solid",
+                  borderColor: "divider",
                   cursor: "pointer",
-                  "&:hover": { backgroundColor: "rgba(255, 255, 255, 0.1)" },
+                  "&:hover": { backgroundColor: "action.hover" },
                 }}
               >
                 {planEstudioSelected?.badgeText || ""}
@@ -185,19 +194,23 @@ export const GlobalSidenav: React.FC<GlobalSidenavProps> = ({
           <Box
             onClick={handleOpenProgMenu}
             sx={{
-              backgroundColor: "#191B20",
+              backgroundColor: (theme) =>
+                theme.palette.mode === "dark" ? "#191B20" : "#F3F4F6",
               borderRadius: "12px",
               p: 1.5,
               mb: 2,
-              border: "1px solid rgba(255, 255, 255, 0.08)",
+              border: "1px solid",
+              borderColor: "divider",
               display: "flex",
               alignItems: "center",
               gap: 1.2,
               cursor: "pointer",
               transition: "all 0.15s ease",
               "&:hover": {
-                backgroundColor: "rgba(255, 255, 255, 0.08)",
-                borderColor: "rgba(255, 255, 255, 0.2)",
+                backgroundColor: (theme) =>
+                  theme.palette.mode === "dark" ? "rgba(255, 255, 255, 0.08)" : "rgba(0, 0, 0, 0.06)",
+                borderColor: (theme) =>
+                  theme.palette.mode === "dark" ? "rgba(255, 255, 255, 0.2)" : "rgba(0, 0, 0, 0.15)",
               },
             }}
           >
@@ -205,8 +218,8 @@ export const GlobalSidenav: React.FC<GlobalSidenavProps> = ({
               sx={{
                 width: 26,
                 height: 26,
-                backgroundColor: "#FFFFFF",
-                color: "#111315",
+                backgroundColor: (theme) => (theme.palette.mode === "dark" ? "#FFFFFF" : "#111315"),
+                color: (theme) => (theme.palette.mode === "dark" ? "#111315" : "#FFFFFF"),
                 fontWeight: 800,
                 fontSize: "0.7rem",
                 borderRadius: "6px",
@@ -222,19 +235,19 @@ export const GlobalSidenav: React.FC<GlobalSidenavProps> = ({
               <Typography
                 variant="body2"
                 noWrap
-                sx={{ fontWeight: 700, color: "#FFFFFF", fontSize: "0.8rem", lineHeight: 1.2 }}
+                sx={{ fontWeight: 700, color: "text.primary", fontSize: "0.8rem", lineHeight: 1.2 }}
               >
                 {selectedProg?.nombre}
               </Typography>
               <Stack direction="row" spacing={0.6} alignItems="center" sx={{ mt: 0.3 }}>
                 <Box sx={{ width: 6, height: 6, borderRadius: "50%", backgroundColor: "#3B82F6" }} />
-                <Typography variant="caption" sx={{ color: "#9CA3AF", fontSize: "0.68rem" }}>
+                <Typography variant="caption" sx={{ color: "text.secondary", fontSize: "0.68rem" }}>
                   Programa activo
                 </Typography>
               </Stack>
             </Box>
 
-            <KeyboardArrowDownIcon sx={{ fontSize: 16, color: "#6B7280" }} />
+            <KeyboardArrowDownIcon sx={{ fontSize: 16, color: "text.secondary" }} />
           </Box>
         )}
 
@@ -245,17 +258,23 @@ export const GlobalSidenav: React.FC<GlobalSidenavProps> = ({
           onClose={() => setProgMenuAnchor(null)}
           anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
           transformOrigin={{ vertical: "top", horizontal: "left" }}
-          PaperProps={{
-            sx: {
-              backgroundColor: "#16181C",
-              color: "#FFFFFF",
-              borderRadius: "14px",
-              mt: 1,
-              width: "250px",
-              boxShadow: "0px 10px 30px rgba(0, 0, 0, 0.5)",
-              border: "1px solid rgba(255, 255, 255, 0.12)",
-              py: 1.2,
-              px: 0.5,
+          slotProps={{
+            paper: {
+              sx: {
+                backgroundColor: "background.paper",
+                color: "text.primary",
+                borderRadius: "14px",
+                mt: 1,
+                width: "250px",
+                boxShadow: (theme) =>
+                  theme.palette.mode === "dark"
+                    ? "0px 10px 30px rgba(0, 0, 0, 0.5)"
+                    : "0px 10px 30px rgba(0, 0, 0, 0.12)",
+                border: "1px solid",
+                borderColor: "divider",
+                py: 1.2,
+                px: 0.5,
+              },
             },
           }}
         >
@@ -263,7 +282,7 @@ export const GlobalSidenav: React.FC<GlobalSidenavProps> = ({
           <Typography
             variant="caption"
             sx={{
-              color: "#6B7280",
+              color: "text.secondary",
               fontSize: "0.68rem",
               fontWeight: 700,
               letterSpacing: "1px",
@@ -278,72 +297,80 @@ export const GlobalSidenav: React.FC<GlobalSidenavProps> = ({
 
           {/* Lista de programas */}
           <Stack spacing={0.4} sx={{ my: 0.5 }}>
-            {programasAcademicos && programasAcademicos.map((prog) => {
-              const isSelected = selectedProg && selectedProg.id === prog.id;
-              return (
-                <MenuItem
-                  key={prog.id}
-                  onClick={() => handleSelectProg(prog)}
-                  sx={{
-                    borderRadius: "8px",
-                    mx: 0.8,
-                    py: 1,
-                    px: 1.2,
-                    display: "flex",
-                    alignItems: "flex-start",
-                    gap: 1.2,
-                    backgroundColor: isSelected ? "rgba(255, 255, 255, 0.08)" : "transparent",
-                    "&:hover": {
-                      backgroundColor: "rgba(255, 255, 255, 0.08)",
-                    },
-                  }}
-                >
-                  {/* Radio box indicator */}
-                  <Box
+            {programasAcademicos &&
+              programasAcademicos.map((prog) => {
+                const isSelected = selectedProg && selectedProg.id === prog.id;
+                return (
+                  <MenuItem
+                    key={prog.id}
+                    onClick={() => handleSelectProg(prog)}
                     sx={{
-                      width: 14,
-                      height: 14,
-                      borderRadius: "3px",
-                      border: isSelected ? "none" : "1.5px solid #4B5563",
-                      backgroundColor: isSelected ? "#FFFFFF" : "transparent",
-                      mt: 0.3,
-                      flexShrink: 0,
+                      borderRadius: "8px",
+                      mx: 0.8,
+                      py: 1,
+                      px: 1.2,
                       display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
+                      alignItems: "flex-start",
+                      gap: 1.2,
+                      backgroundColor: isSelected ? "action.selected" : "transparent",
+                      "&:hover": {
+                        backgroundColor: "action.hover",
+                      },
                     }}
                   >
-                    {isSelected && (
-                      <Box
-                        sx={{
-                          width: 6,
-                          height: 6,
-                          borderRadius: "1px",
-                          backgroundColor: "#111827",
-                        }}
-                      />
-                    )}
-                  </Box>
+                    {/* Radio box indicator */}
+                    <Box
+                      sx={{
+                        width: 14,
+                        height: 14,
+                        borderRadius: "3px",
+                        border: isSelected ? "none" : "1.5px solid",
+                        borderColor: isSelected ? "transparent" : "text.secondary",
+                        backgroundColor: (theme) =>
+                          isSelected
+                            ? theme.palette.mode === "dark"
+                              ? "#FFFFFF"
+                              : "#111827"
+                            : "transparent",
+                        mt: 0.3,
+                        flexShrink: 0,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      {isSelected && (
+                        <Box
+                          sx={{
+                            width: 6,
+                            height: 6,
+                            borderRadius: "1px",
+                            backgroundColor: (theme) =>
+                              theme.palette.mode === "dark" ? "#111827" : "#FFFFFF",
+                          }}
+                        />
+                      )}
+                    </Box>
 
-                  <Typography
-                    variant="body2"
-                    sx={{
-                      fontSize: "0.82rem",
-                      fontWeight: isSelected ? 700 : 500,
-                      color: "#FFFFFF",
-                      lineHeight: 1.3,
-                      whiteSpace: "normal",
-                      wordBreak: "break-word",
-                    }}
-                  >
-                    {prog.nombre}
-                  </Typography>
-                </MenuItem>
-              );
-            })}
+                    <Typography
+                      variant="body2"
+                      sx={{
+                        fontSize: "0.82rem",
+                        fontWeight: isSelected ? 700 : 500,
+                        color: "text.primary",
+                        lineHeight: 1.3,
+                        whiteSpace: "normal",
+                        wordBreak: "break-word",
+                      }}
+                    >
+                      {prog.nombre}
+                    </Typography>
+                  </MenuItem>
+                );
+              })}
           </Stack>
 
-          <Divider sx={{ borderColor: "rgba(255, 255, 255, 0.1)", my: 1 }} />
+          <Divider sx={{ borderColor: "divider", my: 1 }} />
 
           {/* Opción Cambiar Cuenta / Espacio */}
           <MenuItem
@@ -356,10 +383,10 @@ export const GlobalSidenav: React.FC<GlobalSidenavProps> = ({
               display: "flex",
               alignItems: "center",
               gap: 1.2,
-              color: "#9CA3AF",
+              color: "text.secondary",
               "&:hover": {
-                backgroundColor: "rgba(255, 255, 255, 0.08)",
-                color: "#FFFFFF",
+                backgroundColor: "action.hover",
+                color: "text.primary",
               },
             }}
           >
@@ -371,7 +398,7 @@ export const GlobalSidenav: React.FC<GlobalSidenavProps> = ({
         </Menu>
 
         {/* Separador cuando está colapsado */}
-        {isCollapsed && <Box sx={{ height: "1px", backgroundColor: "rgba(255, 255, 255, 0.08)", mb: 2, mx: 0.5 }} />}
+        {isCollapsed && <Box sx={{ height: "1px", backgroundColor: "divider", mb: 2, mx: 0.5 }} />}
 
         {/* Item Inicio */}
         <Tooltip title={isCollapsed ? "Inicio" : ""} placement="right">
@@ -386,25 +413,49 @@ export const GlobalSidenav: React.FC<GlobalSidenavProps> = ({
               py: isCollapsed ? 1.2 : 1,
               borderRadius: "10px",
               cursor: "pointer",
-              backgroundColor: isActive(AppRoutingPaths.HOME)
-                ? isCollapsed
-                  ? "#2D3139"
-                  : "#FFFFFF"
-                : "transparent",
-              color: isActive(AppRoutingPaths.HOME)
-                ? isCollapsed
-                  ? "#FFFFFF"
-                  : "#111827"
-                : "#D1D5DB",
+              backgroundColor: (theme) =>
+                isActive(AppRoutingPaths.HOME)
+                  ? theme.palette.mode === "dark"
+                    ? isCollapsed
+                      ? "#2D3139"
+                      : "#FFFFFF"
+                    : isCollapsed
+                      ? "#E5E7EB"
+                      : "#111827"
+                  : "transparent",
+              color: (theme) =>
+                isActive(AppRoutingPaths.HOME)
+                  ? theme.palette.mode === "dark"
+                    ? isCollapsed
+                      ? "#FFFFFF"
+                      : "#111827"
+                    : isCollapsed
+                      ? "#111827"
+                      : "#FFFFFF"
+                  : "text.secondary",
               mb: 2,
               transition: "all 0.15s ease",
               "&:hover": {
-                backgroundColor: isActive(AppRoutingPaths.HOME)
-                  ? isCollapsed
-                    ? "#374151"
-                    : "#FFFFFF"
-                  : "rgba(255, 255, 255, 0.06)",
-                color: isActive(AppRoutingPaths.HOME) && !isCollapsed ? "#111827" : "#FFFFFF",
+                backgroundColor: (theme) =>
+                  isActive(AppRoutingPaths.HOME)
+                    ? theme.palette.mode === "dark"
+                      ? isCollapsed
+                        ? "#374151"
+                        : "#FFFFFF"
+                      : isCollapsed
+                        ? "#D1D5DB"
+                        : "#111827"
+                    : theme.palette.action.hover,
+                color: (theme) =>
+                  isActive(AppRoutingPaths.HOME)
+                    ? theme.palette.mode === "dark"
+                      ? isCollapsed
+                        ? "#FFFFFF"
+                        : "#111827"
+                      : isCollapsed
+                        ? "#111827"
+                        : "#FFFFFF"
+                    : "text.primary",
               },
             }}
           >
@@ -419,12 +470,12 @@ export const GlobalSidenav: React.FC<GlobalSidenavProps> = ({
 
         {/* ================= GRUPO: ALUMNOS ================= */}
         {isCollapsed ? (
-          <Box sx={{ height: "1px", backgroundColor: "rgba(255, 255, 255, 0.08)", my: 1.5, mx: 0.5 }} />
+          <Box sx={{ height: "1px", backgroundColor: "divider", my: 1.5, mx: 0.5 }} />
         ) : (
           <Typography
             variant="caption"
             sx={{
-              color: "#6B7280",
+              color: "text.secondary",
               fontSize: "0.65rem",
               fontWeight: 700,
               letterSpacing: "1.2px",
@@ -451,11 +502,16 @@ export const GlobalSidenav: React.FC<GlobalSidenavProps> = ({
                 py: isCollapsed ? 1 : 0.8,
                 borderRadius: "8px",
                 cursor: "pointer",
-                backgroundColor: isActive(AppRoutingPaths.CONSULTA) ? "rgba(255, 255, 255, 0.1)" : "transparent",
-                color: isActive(AppRoutingPaths.CONSULTA) ? "#FFFFFF" : "#9CA3AF",
+                backgroundColor: (theme) =>
+                  isActive(AppRoutingPaths.CONSULTA)
+                    ? theme.palette.mode === "dark"
+                      ? "rgba(255, 255, 255, 0.1)"
+                      : "rgba(0, 0, 0, 0.08)"
+                    : "transparent",
+                color: isActive(AppRoutingPaths.CONSULTA) ? "text.primary" : "text.secondary",
                 "&:hover": {
-                  backgroundColor: "rgba(255, 255, 255, 0.06)",
-                  color: "#FFFFFF",
+                  backgroundColor: "action.hover",
+                  color: "text.primary",
                 },
               }}
             >
@@ -481,11 +537,16 @@ export const GlobalSidenav: React.FC<GlobalSidenavProps> = ({
                 py: isCollapsed ? 1 : 0.8,
                 borderRadius: "8px",
                 cursor: "pointer",
-                backgroundColor: isActive(AppRoutingPaths.ALTA_UNICA) ? "rgba(255, 255, 255, 0.1)" : "transparent",
-                color: isActive(AppRoutingPaths.ALTA_UNICA) ? "#FFFFFF" : "#9CA3AF",
+                backgroundColor: (theme) =>
+                  isActive(AppRoutingPaths.ALTA_UNICA)
+                    ? theme.palette.mode === "dark"
+                      ? "rgba(255, 255, 255, 0.1)"
+                      : "rgba(0, 0, 0, 0.08)"
+                    : "transparent",
+                color: isActive(AppRoutingPaths.ALTA_UNICA) ? "text.primary" : "text.secondary",
                 "&:hover": {
-                  backgroundColor: "rgba(255, 255, 255, 0.06)",
-                  color: "#FFFFFF",
+                  backgroundColor: "action.hover",
+                  color: "text.primary",
                 },
               }}
             >
@@ -501,12 +562,12 @@ export const GlobalSidenav: React.FC<GlobalSidenavProps> = ({
 
         {/* ================= GRUPO: GESTIÓN ================= */}
         {isCollapsed ? (
-          <Box sx={{ height: "1px", backgroundColor: "rgba(255, 255, 255, 0.08)", my: 1.5, mx: 0.5 }} />
+          <Box sx={{ height: "1px", backgroundColor: "divider", my: 1.5, mx: 0.5 }} />
         ) : (
           <Typography
             variant="caption"
             sx={{
-              color: "#6B7280",
+              color: "text.secondary",
               fontSize: "0.65rem",
               fontWeight: 700,
               letterSpacing: "1.2px",
@@ -533,10 +594,10 @@ export const GlobalSidenav: React.FC<GlobalSidenavProps> = ({
                 py: isCollapsed ? 1 : 0.8,
                 borderRadius: "8px",
                 cursor: "pointer",
-                color: "#9CA3AF",
+                color: "text.secondary",
                 "&:hover": {
-                  backgroundColor: "rgba(255, 255, 255, 0.06)",
-                  color: "#FFFFFF",
+                  backgroundColor: "action.hover",
+                  color: "text.primary",
                 },
               }}
             >
@@ -562,11 +623,16 @@ export const GlobalSidenav: React.FC<GlobalSidenavProps> = ({
                 py: isCollapsed ? 1 : 0.8,
                 borderRadius: "8px",
                 cursor: "pointer",
-                backgroundColor: isActive(AppRoutingPaths.REPORTES) ? "rgba(255, 255, 255, 0.1)" : "transparent",
-                color: isActive(AppRoutingPaths.REPORTES) ? "#FFFFFF" : "#9CA3AF",
+                backgroundColor: (theme) =>
+                  isActive(AppRoutingPaths.REPORTES)
+                    ? theme.palette.mode === "dark"
+                      ? "rgba(255, 255, 255, 0.1)"
+                      : "rgba(0, 0, 0, 0.08)"
+                    : "transparent",
+                color: isActive(AppRoutingPaths.REPORTES) ? "text.primary" : "text.secondary",
                 "&:hover": {
-                  backgroundColor: "rgba(255, 255, 255, 0.06)",
-                  color: "#FFFFFF",
+                  backgroundColor: "action.hover",
+                  color: "text.primary",
                 },
               }}
             >
@@ -582,12 +648,12 @@ export const GlobalSidenav: React.FC<GlobalSidenavProps> = ({
 
         {/* ================= GRUPO: ACADÉMICO ================= */}
         {isCollapsed ? (
-          <Box sx={{ height: "1px", backgroundColor: "rgba(255, 255, 255, 0.08)", my: 1.5, mx: 0.5 }} />
+          <Box sx={{ height: "1px", backgroundColor: "divider", my: 1.5, mx: 0.5 }} />
         ) : (
           <Typography
             variant="caption"
             sx={{
-              color: "#6B7280",
+              color: "text.secondary",
               fontSize: "0.65rem",
               fontWeight: 700,
               letterSpacing: "1.2px",
@@ -612,10 +678,10 @@ export const GlobalSidenav: React.FC<GlobalSidenavProps> = ({
                 py: isCollapsed ? 1 : 0.8,
                 borderRadius: "8px",
                 cursor: "pointer",
-                color: "#D1D5DB",
+                color: "text.secondary",
                 "&:hover": {
-                  backgroundColor: "rgba(255, 255, 255, 0.06)",
-                  color: "#FFFFFF",
+                  backgroundColor: "action.hover",
+                  color: "text.primary",
                 },
               }}
             >
@@ -629,9 +695,9 @@ export const GlobalSidenav: React.FC<GlobalSidenavProps> = ({
               </Stack>
               {!isCollapsed &&
                 (academicoOpen ? (
-                  <ExpandLessIcon sx={{ fontSize: 16, color: "#6B7280" }} />
+                  <ExpandLessIcon sx={{ fontSize: 16, color: "text.secondary" }} />
                 ) : (
-                  <ExpandMoreIcon sx={{ fontSize: 16, color: "#6B7280" }} />
+                  <ExpandMoreIcon sx={{ fontSize: 16, color: "text.secondary" }} />
                 ))}
             </Box>
           </Tooltip>
@@ -647,9 +713,9 @@ export const GlobalSidenav: React.FC<GlobalSidenavProps> = ({
                     fontSize: "0.78rem",
                     py: 0.5,
                     cursor: "pointer",
-                    color: isActive(AppRoutingPaths.PERIODOS) ? "#FFFFFF" : "#9CA3AF",
+                    color: isActive(AppRoutingPaths.PERIODOS) ? "text.primary" : "text.secondary",
                     fontWeight: isActive(AppRoutingPaths.PERIODOS) ? 700 : 400,
-                    "&:hover": { color: "#FFFFFF" },
+                    "&:hover": { color: "text.primary" },
                   }}
                 >
                   Periodos de inscripción
@@ -662,9 +728,12 @@ export const GlobalSidenav: React.FC<GlobalSidenavProps> = ({
                     fontSize: "0.78rem",
                     py: 0.5,
                     cursor: "pointer",
-                    color: isActive(AppRoutingPaths.VIGENCIAS) || isActive(AppRoutingPaths.GRUPOS) ? "#FFFFFF" : "#9CA3AF",
+                    color:
+                      isActive(AppRoutingPaths.VIGENCIAS) || isActive(AppRoutingPaths.GRUPOS)
+                        ? "text.primary"
+                        : "text.secondary",
                     fontWeight: isActive(AppRoutingPaths.VIGENCIAS) ? 700 : 400,
-                    "&:hover": { color: "#FFFFFF" },
+                    "&:hover": { color: "text.primary" },
                   }}
                 >
                   Grupos y vigencias
@@ -677,9 +746,9 @@ export const GlobalSidenav: React.FC<GlobalSidenavProps> = ({
                     fontSize: "0.78rem",
                     py: 0.5,
                     cursor: "pointer",
-                    color: isActive(AppRoutingPaths.CURSOS) ? "#FFFFFF" : "#9CA3AF",
+                    color: isActive(AppRoutingPaths.CURSOS) ? "text.primary" : "text.secondary",
                     fontWeight: isActive(AppRoutingPaths.CURSOS) ? 700 : 400,
-                    "&:hover": { color: "#FFFFFF" },
+                    "&:hover": { color: "text.primary" },
                   }}
                 >
                   Cursos
@@ -690,7 +759,7 @@ export const GlobalSidenav: React.FC<GlobalSidenavProps> = ({
         </Stack>
 
         {/* ================= OTROS GRUPOS ================= */}
-        {isCollapsed && <Box sx={{ height: "1px", backgroundColor: "rgba(255, 255, 255, 0.08)", my: 1.5, mx: 0.5 }} />}
+        {isCollapsed && <Box sx={{ height: "1px", backgroundColor: "divider", my: 1.5, mx: 0.5 }} />}
 
         {/* Gestión Escolar */}
         <Tooltip title={isCollapsed ? "Gestión Escolar" : ""} placement="right">
@@ -705,11 +774,11 @@ export const GlobalSidenav: React.FC<GlobalSidenavProps> = ({
               py: isCollapsed ? 1 : 0.8,
               borderRadius: "8px",
               cursor: "pointer",
-              color: "#9CA3AF",
+              color: "text.secondary",
               mb: 0.8,
               "&:hover": {
-                backgroundColor: "rgba(255, 255, 255, 0.06)",
-                color: "#FFFFFF",
+                backgroundColor: "action.hover",
+                color: "text.primary",
               },
             }}
           >
@@ -735,11 +804,11 @@ export const GlobalSidenav: React.FC<GlobalSidenavProps> = ({
               py: isCollapsed ? 1 : 0.8,
               borderRadius: "8px",
               cursor: "pointer",
-              color: "#9CA3AF",
+              color: "text.secondary",
               mb: 1.5,
               "&:hover": {
-                backgroundColor: "rgba(255, 255, 255, 0.06)",
-                color: "#FFFFFF",
+                backgroundColor: "action.hover",
+                color: "text.primary",
               },
             }}
           >
@@ -757,7 +826,7 @@ export const GlobalSidenav: React.FC<GlobalSidenavProps> = ({
           <Typography
             variant="caption"
             sx={{
-              color: "#6B7280",
+              color: "text.secondary",
               fontSize: "0.65rem",
               fontWeight: 700,
               letterSpacing: "1.2px",
@@ -782,10 +851,10 @@ export const GlobalSidenav: React.FC<GlobalSidenavProps> = ({
               py: isCollapsed ? 1 : 0.8,
               borderRadius: "8px",
               cursor: "pointer",
-              color: "#9CA3AF",
+              color: "text.secondary",
               "&:hover": {
-                backgroundColor: "rgba(255, 255, 255, 0.06)",
-                color: "#FFFFFF",
+                backgroundColor: "action.hover",
+                color: "text.primary",
               },
             }}
           >
@@ -803,7 +872,8 @@ export const GlobalSidenav: React.FC<GlobalSidenavProps> = ({
       <Box
         sx={{
           pt: 2,
-          borderTop: "1px solid rgba(255, 255, 255, 0.08)",
+          borderTop: "1px solid",
+          borderColor: "divider",
           display: "flex",
           alignItems: "center",
           justifyContent: isCollapsed ? "center" : "space-between",
@@ -812,7 +882,7 @@ export const GlobalSidenav: React.FC<GlobalSidenavProps> = ({
         {isCollapsed ? (
           <Tooltip title="Ana Belén Ávila - Cerrar sesión" placement="right">
             <Avatar
-              onClick={()=> setIsLogoutDialogOpen(true)}
+              onClick={() => setIsLogoutDialogOpen(true)}
               sx={{
                 width: 32,
                 height: 32,
@@ -845,14 +915,14 @@ export const GlobalSidenav: React.FC<GlobalSidenavProps> = ({
                 <Typography
                   variant="body2"
                   noWrap
-                  sx={{ fontWeight: 700, color: "#FFFFFF", fontSize: "0.8rem", lineHeight: 1.2 }}
+                  sx={{ fontWeight: 700, color: "text.primary", fontSize: "0.8rem", lineHeight: 1.2 }}
                 >
                   Cerrar sesión
                 </Typography>
                 <Typography
                   variant="caption"
                   noWrap
-                  sx={{ color: "#9CA3AF", fontSize: "0.7rem", display: "block" }}
+                  sx={{ color: "text.secondary", fontSize: "0.7rem", display: "block" }}
                 >
                   Ana Belén Ávila
                 </Typography>
@@ -861,10 +931,10 @@ export const GlobalSidenav: React.FC<GlobalSidenavProps> = ({
 
             <IconButton
               size="small"
-              onClick={()=> setIsLogoutDialogOpen(true)}
+              onClick={() => setIsLogoutDialogOpen(true)}
               sx={{
-                color: "#9CA3AF",
-                "&:hover": { color: "#FFFFFF", backgroundColor: "rgba(255, 255, 255, 0.1)" },
+                color: "text.secondary",
+                "&:hover": { color: "text.primary", backgroundColor: "action.hover" },
               }}
             >
               <LogoutOutlinedIcon sx={{ fontSize: 18 }} />
@@ -874,7 +944,7 @@ export const GlobalSidenav: React.FC<GlobalSidenavProps> = ({
       </Box>
       <CerrarSesionDialog
         isOpen={isLogoutDialogOpen}
-        onClose={()=> setIsLogoutDialogOpen(false)}
+        onClose={() => setIsLogoutDialogOpen(false)}
         onConfirm={handleLogout}
       />
     </Box>

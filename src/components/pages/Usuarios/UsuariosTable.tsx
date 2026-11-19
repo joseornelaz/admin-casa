@@ -190,7 +190,7 @@ export const UsuariosTable: React.FC<UsuariosTableProps> = ({ filters, onVer, on
           <TableBody>
             {filteredRows.length === 0 && (
               <TableRow>
-                <TableCell colSpan={5} align="center" sx={{ py: 6 }}>
+                <TableCell colSpan={6} align="center" sx={{ py: 6 }}>
                   <Typography variant="body2" sx={{ color: "#9CA3AF" }}>
                     No se encontraron usuarios que coincidan con la búsqueda.
                   </Typography>
@@ -346,7 +346,7 @@ export const UsuariosTable: React.FC<UsuariosTableProps> = ({ filters, onVer, on
           {/* Footer de Paginación */}
           <TableFooter sx={{ backgroundColor: "#FFFFFF" }}>
             <TableRow>
-              <TableCell colSpan={5} sx={{ p: 2, borderTop: "1px solid #E5E7EB" }}>
+              <TableCell colSpan={6} sx={{ p: 2, borderTop: "1px solid #E5E7EB" }}>
                 <Box
                   sx={{
                     display: "flex",

@@ -10,24 +10,22 @@ import {
   Select,
   MenuItem,
   FormControl,
-  Alert,
   IconButton,
-  List,
-  ListItem,
-  Divider,
   Stack,
 } from "@mui/material";
 import PhotoCameraOutlinedIcon from "@mui/icons-material/PhotoCameraOutlined";
 import LanguageOutlinedIcon from "@mui/icons-material/LanguageOutlined";
-import LaptopOutlinedIcon from "@mui/icons-material/LaptopOutlined";
-import SmartphoneOutlinedIcon from "@mui/icons-material/SmartphoneOutlined";
-import WarningAmberOutlinedIcon from "@mui/icons-material/WarningAmberOutlined";
 import WbSunnyOutlinedIcon from "@mui/icons-material/WbSunnyOutlined";
 import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined";
 import CheckCircleOutlinedIcon from "@mui/icons-material/CheckCircleOutlined";
 
 import { TitleHeader } from "../../molecules/TitleHeader/TitleHeader";
 import { useAuth } from "../../../hooks";
+import { UploadImagePerfilDialog } from "../../molecules/Dialogs/UploadImagePerfilDialog/UploadImagePerfilDialog";
+import type { PreviewFile } from "@constants";
+import { UpdateFotoPerfil } from "../../../services/UsuariosService";
+import { SeguridadSesion } from "./SeguridadSesion";
+import { HistorialActividad } from "./HistorialActividad";
 
 // Estilos globales reutilizables para tarjetas del módulo de Perfil
 const cardStyle = {
@@ -54,12 +52,54 @@ const valueStyle = {
 };
 
 export const Perfil: React.FC = () => {
-  const { user } = useAuth(); // Hook de autenticación para obtener datos del usuario y funciones relacionadas
+  const { user, updateUserProfile } = useAuth(); // Hook de autenticación para obtener datos del usuario y funciones relacionadas
+  
+  const [avatar, setAvatar] = React.useState(user?.foto_perfil_url); // Estado local para la URL de la foto de perfil
+  const [openUploadImage, setOpenUploadImage] = React.useState(false);
+  const [_newImage, setNewImage] = React.useState<PreviewFile | null>(null);
+  const [_showCancelEditAvatar, setShowCancelEditAvatar] = React.useState(false);
+  const notShow = true;  
+
+  React.useEffect(() => {
+    if (user?.foto_perfil_url) {
+      setAvatar(user.foto_perfil_url);
+    }
+  }, [user?.foto_perfil_url]);
+
   // Estados locales para controles interactivos
   const [rutaFormacion, setRutaFormacion] = useState("Licenciatura en Administración");
   const [idioma, setIdioma] = useState<"es" | "en">("es");
   
   const fullName = `${user?.nombre || ""} ${user?.apellido_paterno || ""} ${user?.apellido_materno || ""}`.trim();
+
+  const handleChangePhoto = () => {
+    setOpenUploadImage(true);
+  };
+
+  const handleImage = async (file: PreviewFile | null) => {
+    setOpenUploadImage(false);
+
+    if (file) {
+      setNewImage(file);
+      setShowCancelEditAvatar(true);
+      setAvatar(file.preview || URL.createObjectURL(file.file));
+
+      try {
+        // Asumimos que UpdateFotoPerfil hace la petición HTTP
+        const response = await UpdateFotoPerfil(user?.id_usuario || 0, file.file);
+        updateUserProfile?.({...response, role: user?.role || ""}); // Actualizamos el contexto de autenticación con la nueva información del usuario
+        
+        // Si llega aquí sin lanzar error, la petición fue exitosa (200 OK)
+        console.log('Foto actualizada con éxito:', response);
+        // Aquí puedes mostrar una notificación de éxito (ej. toast, snackbar) si lo deseas
+
+      } catch (error: any) {
+          // Aquí manejas los errores (400, 404, 500, etc.)
+          console.error('Error al actualizar la foto:', error);
+          // Opcional: Revertir los cambios visuales si falló en el backend
+      }
+    }
+  };
 
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: "20px", p: 1, backgroundColor: "#FAF9F8" }}>
@@ -78,20 +118,25 @@ export const Perfil: React.FC = () => {
             {/* 1. Tarjeta de Usuario / Foto */}
             <Paper sx={{ ...cardStyle, textAlign: "center", py: 4 }}>
               <Box sx={{ position: "relative", display: "inline-block", mb: 2 }}>
-                <Avatar
-                  sx={{
-                    width: 100,
-                    height: 100,
-                    bgcolor: "#2F66F6",
-                    fontSize: "2rem",
-                    fontWeight: 700,
-                    margin: "0 auto",
-                  }}
-                >
-                  {fullName.split(" ").map(name => name[0] || "").join("")}
-                </Avatar>
+                
+                  <Avatar
+                    src={avatar!}
+                    sx={{
+                      width: 100,
+                      height: 100,
+                      bgcolor: "#2F66F6",
+                      fontSize: "2rem",
+                      fontWeight: 700,
+                      margin: "0 auto",
+                    }}
+                  >
+                    {fullName.split(" ").map(name => name[0] || "").join("")}
+                  </Avatar>
+                  
+                
                 <IconButton
                   size="small"
+                  onClick={handleChangePhoto}
                   sx={{
                     position: "absolute",
                     bottom: 0,
@@ -116,6 +161,7 @@ export const Perfil: React.FC = () => {
               <Button
                 variant="outlined"
                 fullWidth
+                onClick={handleChangePhoto}
                 sx={{
                   borderRadius: "10px",
                   borderColor: "#E0E0E0",
@@ -142,7 +188,7 @@ export const Perfil: React.FC = () => {
                   <Typography variant="body2" sx={{ color: "#2e7d32", fontWeight: 700 }}>Activo</Typography>
                 </Box>
 
-                <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <Box sx={{ display: "none", justifyContent: "space-between", alignItems: "center" }}>
                   <Typography variant="body2" color="text.secondary">2FA</Typography>
                   <Chip
                     label="• Desactivada"
@@ -158,7 +204,7 @@ export const Perfil: React.FC = () => {
 
                 <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                   <Typography variant="body2" color="text.secondary">Última sesión</Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 600 }}>Hoy, 08:02</Typography>
+                  <Typography variant="body2" sx={{ fontWeight: 600 }}>{user?.last_login}</Typography>
                 </Box>
               </Stack>
             </Paper>
@@ -194,7 +240,7 @@ export const Perfil: React.FC = () => {
                 </Grid>
                 <Grid size={{ xs: 12, md: 6 }}>
                   <Typography sx={labelStyle}>ÚLTIMA SESIÓN INICIADA</Typography>
-                  <Typography sx={valueStyle}>Hoy, 08:02</Typography>
+                  <Typography sx={valueStyle}>{user?.last_login}</Typography>
                 </Grid>
                 <Grid size={{ xs: 12, md: 6 }}>
                   <Typography sx={labelStyle}>ESTATUS</Typography>
@@ -206,7 +252,7 @@ export const Perfil: React.FC = () => {
             {/* 4. Contexto y alcance de acceso */}
             <Paper sx={cardStyle}>
               <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 2 }}>
-                Contexto y alcance de acceso
+                Contexto y alcance de acceso <b>(Hay que terminar Usuarios para realizar esta sección)</b>
               </Typography>
               
               <Grid container spacing={2} sx={{ mb: 2 }}>
@@ -266,249 +312,108 @@ export const Perfil: React.FC = () => {
             </Paper>
 
             {/* 5. Seguridad y sesión */}
-            <Paper sx={cardStyle}>
-              <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 2 }}>
-                Seguridad y sesión
-              </Typography>
-
-              {/* Contraseña */}
-              <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", py: 1.5 }}>
-                <Box>
-                  <Typography variant="body1" sx={{ fontWeight: 600, fontSize: "0.95rem" }}>
-                    Contraseña
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary" sx={{ fontSize: "0.85rem" }}>
-                    Última actualización hace 3 meses
-                  </Typography>
-                </Box>
-                <Button variant="outlined" size="small" sx={{ textTransform: "none", borderRadius: "8px", color: "#444", borderColor: "#D0D0D0" }}>
-                  Cambiar contraseña
-                </Button>
-              </Box>
-
-              <Divider sx={{ my: 1.5 }} />
-
-              {/* Autenticación de dos factores */}
-              <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", py: 1.5 }}>
-                <Box>
-                  <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                    <Typography variant="body1" sx={{ fontWeight: 600, fontSize: "0.95rem" }}>
-                      Autenticación de dos factores
-                    </Typography>
-                    <Chip label="• Desactivada" size="small" sx={{ bgcolor: "#F0F0F0", color: "#666", height: 22, fontSize: "0.75rem" }} />
-                  </Box>
-                  <Typography variant="body2" color="text.secondary" sx={{ fontSize: "0.85rem", mt: 0.5 }}>
-                    Agrega una capa extra de seguridad a tu cuenta
-                  </Typography>
-                </Box>
-                <Button variant="outlined" size="small" sx={{ textTransform: "none", borderRadius: "8px", color: "#444", borderColor: "#D0D0D0" }}>
-                  Activar
-                </Button>
-              </Box>
-
-              {/* Alerta de Seguridad */}
-              <Alert
-                severity="warning"
-                icon={<WarningAmberOutlinedIcon fontSize="inherit" />}
-                sx={{
-                  mt: 2,
-                  mb: 3,
-                  borderRadius: "10px",
-                  backgroundColor: "#FFFBEB",
-                  color: "#B45309",
-                  border: "1px solid #FCD34D",
-                  "& .MuiAlert-icon": { color: "#B45309" },
-                  fontSize: "0.85rem",
-                }}
-              >
-                Tu cuenta tiene acceso global sin una segunda capa de verificación. Activa 2FA para reducir el riesgo de acceso no autorizado.
-              </Alert>
-
-              {/* Sesiones activas */}
-              <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 2 }}>
-                <Typography variant="body1" sx={{ fontWeight: 700, fontSize: "0.95rem" }}>
-                  Sesiones activas
-                </Typography>
-                <Button color="error" size="small" sx={{ textTransform: "none", fontWeight: 600, fontSize: "0.825rem" }}>
-                  Cerrar todas las demás
-                </Button>
-              </Box>
-
-              <List disablePadding sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
-                {/* Sesión 1 */}
-                <Paper variant="outlined" sx={{ p: 1.5, borderRadius: "10px", display: "flex", justifyContent: "space-between", alignItems: "center", borderColor: "#F0F0F0" }}>
-                  <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-                    <Avatar sx={{ bgcolor: "#F3F4F6", color: "#666", width: 36, height: 36, borderRadius: "8px" }}>
-                      <LaptopOutlinedIcon fontSize="small" />
-                    </Avatar>
-                    <Box>
-                      <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                        <Typography variant="body2" sx={{ fontWeight: 700 }}>Chrome · macOS</Typography>
-                        <Chip label="Esta sesión" size="small" sx={{ bgcolor: "#DCFCE7", color: "#15803D", height: 20, fontSize: "0.7rem", fontWeight: 700 }} />
-                      </Box>
-                      <Typography variant="caption" color="text.secondary">Hermosillo, MX · ahora</Typography>
-                    </Box>
-                  </Box>
-                </Paper>
-
-                {/* Sesión 2 */}
-                <Paper variant="outlined" sx={{ p: 1.5, borderRadius: "10px", display: "flex", justifyContent: "space-between", alignItems: "center", borderColor: "#F0F0F0" }}>
-                  <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-                    <Avatar sx={{ bgcolor: "#F3F4F6", color: "#666", width: 36, height: 36, borderRadius: "8px" }}>
-                      <SmartphoneOutlinedIcon fontSize="small" />
-                    </Avatar>
-                    <Box>
-                      <Typography variant="body2" sx={{ fontWeight: 700 }}>App móvil · iPhone</Typography>
-                      <Typography variant="caption" color="text.secondary">Hermosillo, MX · hace 2 h</Typography>
-                    </Box>
-                  </Box>
-                  <Button size="small" color="inherit" sx={{ textTransform: "none", color: "#666", fontSize: "0.8rem" }}>Cerrar</Button>
-                </Paper>
-
-                {/* Sesión 3 */}
-                <Paper variant="outlined" sx={{ p: 1.5, borderRadius: "10px", display: "flex", justifyContent: "space-between", alignItems: "center", borderColor: "#F0F0F0" }}>
-                  <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-                    <Avatar sx={{ bgcolor: "#F3F4F6", color: "#666", width: 36, height: 36, borderRadius: "8px" }}>
-                      <LaptopOutlinedIcon fontSize="small" />
-                    </Avatar>
-                    <Box>
-                      <Typography variant="body2" sx={{ fontWeight: 700 }}>Edge · Windows</Typography>
-                      <Typography variant="caption" color="text.secondary">Culiacán, MX · hace 1 día</Typography>
-                    </Box>
-                  </Box>
-                  <Button size="small" color="inherit" sx={{ textTransform: "none", color: "#666", fontSize: "0.8rem" }}>Cerrar</Button>
-                </Paper>
-              </List>
-            </Paper>
+            <SeguridadSesion />            
 
             {/* 6. Apariencia */}
-            <Paper sx={cardStyle}>
-              <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 2 }}>
-                Apariencia
-              </Typography>
-              <Grid container spacing={2} sx={{ mb: 3 }}>
-                <Grid size={{ xs: 12, md: 6 }}>
-                  <Paper
-                    variant="outlined"
+            {
+              !notShow &&
+                <Paper sx={cardStyle}>
+                  <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 2 }}>
+                    Apariencia
+                  </Typography>
+                  <Grid container spacing={2} sx={{ mb: 3 }}>
+                    <Grid size={{ xs: 12, md: 6 }}>
+                      <Paper
+                        variant="outlined"
+                        sx={{
+                          p: 1.5,
+                          borderRadius: "10px",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          borderColor: "#111",
+                          borderWidth: "1.5px",
+                          cursor: "pointer",
+                        }}
+                      >
+                        <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                          <WbSunnyOutlinedIcon fontSize="small" />
+                          <Typography variant="body2" sx={{ fontWeight: 700 }}>Claro</Typography>
+                        </Box>
+                        <CheckCircleOutlinedIcon fontSize="small" sx={{ color: "#111", ml: "auto" }} />
+                      </Paper>
+                    </Grid>
+                    <Grid size={{ xs: 12, md: 6 }}>
+                      <Paper
+                        variant="outlined"
+                        sx={{
+                          p: 1.5,
+                          borderRadius: "10px",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          borderColor: "#EAEAEA",
+                          opacity: 0.6,
+                          backgroundColor: "#FAFAFA",
+                        }}
+                      >
+                        <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                          <DarkModeOutlinedIcon fontSize="small" />
+                          <Typography variant="body2" sx={{ fontWeight: 500, color: "#777" }}>Oscuro</Typography>
+                        </Box>
+                        <Typography variant="caption" sx={{ fontWeight: 700, color: "#A0A0A0", letterSpacing: "0.5px" }}>
+                          PRÓXIMAMENTE
+                        </Typography>
+                      </Paper>
+                    </Grid>
+                  </Grid>                    
+                  <Typography sx={labelStyle}>IDIOMA DE LA INTERFAZ</Typography>
+                    <Paper
+                      variant="outlined"
+                      sx={{
+                        display: "inline-flex",
+                        p: 0.5,
+                        borderRadius: "10px",
+                        bgcolor: "#F3F3F3",
+                        borderColor: "transparent",
+                      }}
+                    >
+                  <Button
+                    onClick={() => setIdioma("es")}
                     sx={{
-                      p: 1.5,
-                      borderRadius: "10px",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      borderColor: "#111",
-                      borderWidth: "1.5px",
-                      cursor: "pointer",
+                      borderRadius: "8px",
+                      textTransform: "none",
+                      fontWeight: 700,
+                      px: 3,
+                      py: 0.5,
+                      color: idioma === "es" ? "#FFFFFF" : "#666666",
+                      backgroundColor: idioma === "es" ? "#1E1E1E" : "transparent",
+                      "&:hover": { backgroundColor: idioma === "es" ? "#1E1E1E" : "#E5E5E5" },
                     }}
                   >
-                    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                      <WbSunnyOutlinedIcon fontSize="small" />
-                      <Typography variant="body2" sx={{ fontWeight: 700 }}>Claro</Typography>
-                    </Box>
-                    <CheckCircleOutlinedIcon fontSize="small" sx={{ color: "#111", ml: "auto" }} />
-                  </Paper>
-                </Grid>
-                <Grid size={{ xs: 12, md: 6 }}>
-                  <Paper
-                    variant="outlined"
+                    Español
+                  </Button>
+                  <Button
+                    onClick={() => setIdioma("en")}
                     sx={{
-                      p: 1.5,
-                      borderRadius: "10px",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      borderColor: "#EAEAEA",
-                      opacity: 0.6,
-                      backgroundColor: "#FAFAFA",
+                      borderRadius: "8px",
+                      textTransform: "none",
+                      fontWeight: 600,
+                      px: 3,
+                      py: 0.5,
+                      color: idioma === "en" ? "#FFFFFF" : "#666666",
+                      backgroundColor: idioma === "en" ? "#1E1E1E" : "transparent",
+                      "&:hover": { backgroundColor: idioma === "en" ? "#1E1E1E" : "#E5E5E5" },
                     }}
                   >
-                    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                      <DarkModeOutlinedIcon fontSize="small" />
-                      <Typography variant="body2" sx={{ fontWeight: 500, color: "#777" }}>Oscuro</Typography>
-                    </Box>
-                    <Typography variant="caption" sx={{ fontWeight: 700, color: "#A0A0A0", letterSpacing: "0.5px" }}>
-                      PRÓXIMAMENTE
-                    </Typography>
-                  </Paper>
-                </Grid>
-              </Grid>
-
-              <Typography sx={labelStyle}>IDIOMA DE LA INTERFAZ</Typography>
-              <Paper
-                variant="outlined"
-                sx={{
-                  display: "inline-flex",
-                  p: 0.5,
-                  borderRadius: "10px",
-                  bgcolor: "#F3F3F3",
-                  borderColor: "transparent",
-                }}
-              >
-                <Button
-                  onClick={() => setIdioma("es")}
-                  sx={{
-                    borderRadius: "8px",
-                    textTransform: "none",
-                    fontWeight: 700,
-                    px: 3,
-                    py: 0.5,
-                    color: idioma === "es" ? "#FFFFFF" : "#666666",
-                    backgroundColor: idioma === "es" ? "#1E1E1E" : "transparent",
-                    "&:hover": { backgroundColor: idioma === "es" ? "#1E1E1E" : "#E5E5E5" },
-                  }}
-                >
-                  Español
-                </Button>
-                <Button
-                  onClick={() => setIdioma("en")}
-                  sx={{
-                    borderRadius: "8px",
-                    textTransform: "none",
-                    fontWeight: 600,
-                    px: 3,
-                    py: 0.5,
-                    color: idioma === "en" ? "#FFFFFF" : "#666666",
-                    backgroundColor: idioma === "en" ? "#1E1E1E" : "transparent",
-                    "&:hover": { backgroundColor: idioma === "en" ? "#1E1E1E" : "#E5E5E5" },
-                  }}
-                >
-                  English
-                </Button>
+                    English
+                  </Button>
+                </Paper>
               </Paper>
-            </Paper>
+            }
 
             {/* 7. Historial de actividad */}
-            <Paper sx={cardStyle}>
-              <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 2 }}>
-                Historial de actividad
-              </Typography>
-              <Paper variant="outlined" sx={{ borderRadius: "12px", overflow: "hidden", borderColor: "#EAEAEA" }}>
-                <List disablePadding>
-                  {[
-                    { action: "Inicio de sesión", time: "hace 12 min" },
-                    { action: "Publicó el curso Matemáticas para Negocios", time: "hace 25 min" },
-                    { action: "Lanzó Encuesta de Egresados 2026", time: "hace 40 min" },
-                    { action: "Actualizó permisos de Hugo Paredes Vidal", time: "hace 2 horas" },
-                    { action: "Generó Reporte de Inscripción", time: "ayer" },
-                  ].map((item, index, array) => (
-                    <React.Fragment key={index}>
-                      <ListItem sx={{ py: 1.5, px: 2, display: "flex", justifyContent: "space-between" }}>
-                        <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-                          <Box sx={{ width: 6, height: 6, borderRadius: "50%", bgcolor: "#666" }} />
-                          <Typography variant="body2" sx={{ fontWeight: 500, color: "#333" }}>
-                            {item.action}
-                          </Typography>
-                        </Box>
-                        <Typography variant="caption" sx={{ color: "#888" }}>
-                          {item.time}
-                        </Typography>
-                      </ListItem>
-                      {index < array.length - 1 && <Divider />}
-                    </React.Fragment>
-                  ))}
-                </List>
-              </Paper>
-            </Paper>
+            <HistorialActividad />
 
             {/* 8. Cuenta / Exportar mis datos */}
             <Paper sx={cardStyle}>
@@ -545,6 +450,7 @@ export const Perfil: React.FC = () => {
         </Grid>
 
       </Grid>
+      <UploadImagePerfilDialog isOpen={openUploadImage} close={(val) => handleImage(val)}  />
     </Box>
   );
 };

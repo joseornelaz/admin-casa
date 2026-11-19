@@ -1,15 +1,25 @@
 import axios from 'axios';
 import type { AxiosError, AxiosInstance, AxiosRequestConfig, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
-import { getToken } from '../../hooks/useLocalStorage';
-
+import { getToken, setToken } from '../../hooks/useLocalStorage';
 import * as crypto from '../../utils/crypto';
 
 const BASE_URL = import.meta.env.VITE_APP_API_BASE_URL;
 
+// Extendemos la configuración para evitar bucles infinitos en peticiones reintentadas
+interface CustomAxiosRequestConfig extends InternalAxiosRequestConfig {
+  _retry?: boolean;
+}
+
 class httpClient {
   private readonly instance: AxiosInstance;
-
   private unauthorizedSubscribers: Array<() => void> = [];
+  
+  // Control para evitar múltiples peticiones simultáneas de refresh token
+  private isRefreshing = false;
+  private failedQueue: Array<{
+    resolve: (token: string) => void;
+    reject: (error: any) => void;
+  }> = [];
 
   constructor() {
     this.instance = axios.create({
@@ -18,13 +28,25 @@ class httpClient {
       headers: {
         'Content-Type': 'application/json',
       },
+      withCredentials: true, // Vital para enviar y recibir la cookie HttpOnly del Refresh Token
     });
 
     this.initializeInterceptors();
   }
 
+  private processQueue(error: any, token: string | null = null): void {
+    this.failedQueue.forEach((prom) => {
+      if (error) {
+        prom.reject(error);
+      } else if (token) {
+        prom.resolve(token);
+      }
+    });
+    this.failedQueue = [];
+  }
+
   private initializeInterceptors(): void {
-    // Interceptor de solicitud
+    // Interceptor de solicitud: Adjunta el Access Token actual
     this.instance.interceptors.request.use(
       (config: InternalAxiosRequestConfig) => {
         const accessToken = getToken();
@@ -33,80 +55,109 @@ class httpClient {
         }
         return config;
       },
-      (error: AxiosError) => {
-        return Promise.reject(error);
-      }
+      (error: AxiosError) => Promise.reject(error)
     );
 
-    // Interceptor de respuesta
+    // Interceptor de respuesta con manejo de Refresh Token automático
     this.instance.interceptors.response.use(
       (response: AxiosResponse) => response,
-      (error) => {
-        if (error.response?.status === 401) {
-          console.warn("Token expirado. Notificando suscriptores...");
-          this.unauthorizedSubscribers.forEach((cb) => cb());
-        }else{
-          if (error.response) {
-            console.error('Error response:', error.response.status, error.response.data);
-          } else if (error.request) {
-            console.error('Error request:', error.request);
-          } else {
-            console.error('Error message:', error.message);
+      async (error: AxiosError) => {
+        const originalRequest = error.config as CustomAxiosRequestConfig;
+
+        // Si el error es 401 y no hemos intentado reintentar esta petición aún
+        if (error.response?.status === 401 && originalRequest && !originalRequest._retry) {
+          
+          // CORRECCIÓN 1: Evitamos bucle infinito si el endpoint que falla es el propio /auth/refresh o /auth/login
+          if (originalRequest.url?.includes('/auth/refresh') || originalRequest.url?.includes('/auth/login')) {
+            this.handleUnauthorized();
+            return Promise.reject(error);
+          }
+
+          if (this.isRefreshing) {
+            // Si ya hay un refresco en proceso, encolamos la petición
+            return new Promise((resolve, reject) => {
+              this.failedQueue.push({ resolve, reject });
+            })
+              .then((token) => {
+                originalRequest.headers.Authorization = `Bearer ${token}`;
+                return this.instance(originalRequest);
+              })
+              .catch((err) => Promise.reject(err));
+          }
+
+          originalRequest._retry = true;
+          this.isRefreshing = true;
+
+          try {
+            // CORRECCIÓN 2: Apuntamos a la ruta correcta de tu backend (/auth/refresh)
+            // La cookie HttpOnly con el Refresh Token viaja automáticamente gracias a withCredentials: true
+            const response = await axios.post(
+              `${BASE_URL}/auth/refresh`, 
+              {}, 
+              { withCredentials: true }
+            );
+
+            const newAccessToken = response.data.accessToken;
+            
+            if (newAccessToken) {
+              // CORRECCIÓN 3: Descomentamos esto para guardar el nuevo token en localStorage
+              setToken(newAccessToken); 
+              
+              this.instance.defaults.headers.common.Authorization = `Bearer ${newAccessToken}`;
+              originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
+
+              this.processQueue(null, newAccessToken);
+              this.isRefreshing = false;
+
+              // Reintentamos la petición original con el nuevo token
+              return this.instance(originalRequest);
+            } else {
+              throw new Error('No se pudo obtener el nuevo token');
+            }
+          } catch (refreshError) {
+            this.processQueue(refreshError, null);
+            this.isRefreshing = false;
+            this.handleUnauthorized();
+            return Promise.reject(refreshError);
           }
         }
-        
+
+        // Manejo estándar de otros errores
+        if (error.response) {
+          console.error('Error response:', error.response.status, error.response.data);
+        } else if (error.request) {
+          console.error('Error request:', error.request);
+        } else {
+          console.error('Error message:', error.message);
+        }
+
         return Promise.reject(error);
       }
     );
   }
 
-  // Método para registrar handlers
+  private handleUnauthorized(): void {
+    console.warn("Sesión expirada o inválida. Notificando suscriptores...");
+    this.unauthorizedSubscribers.forEach((cb) => cb());
+  }
+
   public subscribeUnauthorized(callback: () => void): () => void {
     this.unauthorizedSubscribers.push(callback);
-    // Retorna función para cancelar la suscripción
     return () => {
-      this.unauthorizedSubscribers = this.unauthorizedSubscribers.filter(cb => cb !== callback);
+      this.unauthorizedSubscribers = this.unauthorizedSubscribers.filter((cb) => cb !== callback);
     };
   }
 
-  /**
-   * Método genérico para realizar peticiones HTTP
-   * @param config Configuración de Axios
-   * @returns Promise con los datos tipados
-   */
   public async request<T>(config: AxiosRequestConfig): Promise<T> {
     const response = await this.instance(config);
     return response.data as T;
   }
 
-  /**
-   * Realiza una petición GET
-   * @param url Endpoint
-   * @param config Configuración adicional de Axios
-   * @returns Promise con los datos tipados
-   */
   public get<T>(url: string, config?: AxiosRequestConfig): Promise<T> {
-    return this.request<T>({
-      ...config,
-      method: 'GET',
-      url,
-    });
+    return this.request<T>({ ...config, method: 'GET', url });
   }
 
-  /**
-   * Realiza una petición POST
-   * @param url Endpoint
-   * @param data Datos a enviar en el body
-   * @param config Configuración adicional de Axios
-   * @returns Promise con los datos tipados
-   */
   public post<T>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<T> {
-    // return this.request<T>({
-    //   ...config,
-    //   method: 'POST',
-    //   url,
-    //   data,
-    // });
     const headers = data instanceof FormData ? { 'Content-Type': 'multipart/form-data' } : {};
     return this.request<T>({
       ...config,
@@ -117,50 +168,16 @@ class httpClient {
     });
   }
 
-  /**
-   * Realiza una petición PUT
-   * @param url Endpoint
-   * @param data Datos a enviar en el body
-   * @param config Configuración adicional de Axios
-   * @returns Promise con los datos tipados
-   */
   public put<T>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<T> {
-    return this.request<T>({
-      ...config,
-      method: 'PUT',
-      url,
-      data,
-    });
+    return this.request<T>({ ...config, method: 'PUT', url, data });
   }
 
-  /**
-   * Realiza una petición DELETE
-   * @param url Endpoint
-   * @param config Configuración adicional de Axios
-   * @returns Promise con los datos tipados
-   */
   public delete<T>(url: string, config?: AxiosRequestConfig): Promise<T> {
-    return this.request<T>({
-      ...config,
-      method: 'DELETE',
-      url,
-    });
+    return this.request<T>({ ...config, method: 'DELETE', url, data: config?.data });
   }
 
-  /**
-   * Realiza una petición PATCH
-   * @param url Endpoint
-   * @param data Datos a enviar en el body
-   * @param config Configuración adicional de Axios
-   * @returns Promise con los datos tipados
-   */
   public patch<T>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<T> {
-    return this.request<T>({
-      ...config,
-      method: 'PATCH',
-      url,
-      data,
-    });
+    return this.request<T>({ ...config, method: 'PATCH', url, data });
   }
 
   public encryptData(data?: unknown) {
@@ -168,5 +185,4 @@ class httpClient {
   }
 }
 
-// Exportamos una instancia única de nuestro cliente API
 export const apiClient = new httpClient();

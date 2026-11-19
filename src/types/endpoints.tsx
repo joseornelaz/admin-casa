@@ -3,6 +3,9 @@ export const LOGIN_ENDPOINTS = {
     POST_LOGIN: { path: '/auth/login' },
     POST_LOGOUT: { path: '/auth/logout' },
     POST_NEW_PASSWORD: { path: '/auth/complete-new-password' },
+    POST_CHANGE_PASSWORD: { path: '/auth/change-password' },
+    POST_FORGOT_PASSWORD: { path: '/auth/forgot-password' },
+    POST_CONFIRM_NEW_PASSWORD: { path: '/auth/confirm-new-password' },
 }
 
 export const PERFIL_ENDPOINTS = {
@@ -16,6 +19,10 @@ export const USUARIOS_ADMIN = {
     POST_REGISTRAR_USUARIO: { path: '/usuarios', key: 'registrar-usuario' },
     PUT_ACTUALIZAR_USUARIO: { path: '/usuarios/:id', key: 'actualizar-usuario' },
     DELETE_ELIMINAR_USUARIO: { path: '/usuarios/:id', key: 'eliminar-usuario' },
+    PUT_ACTUALIZAR_FOTO_PERFIL: { path: '/usuarios/:id/foto-perfil', key: 'actualizar-foto-perfil' },
+    GET_SESIONES_ACTIVAS: { path: '/auth/active-sessions', key: 'sesiones-activas' },
+    POST_REVOKE_SESSION: { path: '/auth/revoke-session', key: 'revocar-sesion' },
+    GET_HISTORIAL_ACTIVIDAD: { path: '/usuarios/:id/historial-actividad', key: 'historial-actividad' },
 }
 
 export const FOROS_ADMIN = {

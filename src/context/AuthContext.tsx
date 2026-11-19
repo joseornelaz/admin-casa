@@ -27,6 +27,7 @@ interface AuthContextType {
   newPassword: (email: string, password: string) => Promise<{ success: boolean; message?: string }>;
   /** Actualiza estado y storage en un solo lugar. */
   setPlanEstudioSelected?: (plan: PlanEstudioSeleccionado) => void;
+  updateUserProfile?: (updatedUser: User) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -215,6 +216,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setPlanEstudioSelected(plan);
     };
 
+    const updateUserProfile = async (updatedUser: User) => {
+        setUser(updatedUser);
+        const encry = await encryptData(updatedUser);
+        setAuthModel(encry);
+    }
+
     // La empresa activa es un derivado del espacio de trabajo seleccionado
     const empresaSelected = planEstudioSelected
         ? {
@@ -240,6 +247,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         clearError,
         setUser,
         newPassword: handleNewPassword,
+        updateUserProfile
     }
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

@@ -266,13 +266,14 @@ export const AgregarElementoDialog: React.FC<AgregarElementoDialogProps> = ({
     <Dialog
       open={open}
       onClose={handleClose}
-      maxWidth="xs"
+      maxWidth="sm"
       fullWidth
       slotProps={{
         paper: {
           sx: {
             borderRadius: '20px',
             p: 1,
+            maxWidth: currentStep === 'menu' ? '440px' : (currentStep === 'actividad' || currentStep === 'foro') ? '680px' : '540px',
             boxShadow: '0px 10px 30px rgba(0, 0, 0, 0.12)'
           }
         }

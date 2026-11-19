@@ -1,11 +1,14 @@
 import React, { useState } from "react";
 import { Outlet } from "react-router-dom";
 import { Box } from "@mui/material";
+import { ThemeProvider } from "@mui/material/styles";
 import GlobalHeader from "../../organisms/GlobalHeader/GlobalHeader";
 import GlobalSidenav from "../../organisms/GlobalSidenav/GlobalSidenav";
+import { useThemeMode } from "../../../themes/theme";
 
 export const GlobalTemplate: React.FC = () => {
   const [collapsed, setCollapsed] = useState<boolean>(false);
+  const { headerSidenavTheme } = useThemeMode();
 
   return (
     <Box
@@ -14,12 +17,13 @@ export const GlobalTemplate: React.FC = () => {
         height: "100vh",
         display: "flex",
         flexDirection: "column",
-        backgroundColor: "#111315",
         overflow: "hidden",
       }}
     >
-      {/* Header Superior Fijo */}
-      <GlobalHeader />
+      {/* Header Superior Fijo (Aplica modo light/dark sólo al Header) */}
+      <ThemeProvider theme={headerSidenavTheme}>
+        <GlobalHeader />
+      </ThemeProvider>
 
       {/* Cuerpo Principal: Sidenav + Áreas de Contenido */}
       <Box
@@ -30,10 +34,12 @@ export const GlobalTemplate: React.FC = () => {
           overflow: "hidden",
         }}
       >
-        {/* Sidenav Izquierdo (Expandible / Colapsable) */}
-        <GlobalSidenav collapsed={collapsed} onToggleCollapse={() => setCollapsed(!collapsed)} />
+        {/* Sidenav Izquierdo (Aplica modo light/dark sólo al Sidenav) */}
+        <ThemeProvider theme={headerSidenavTheme}>
+          <GlobalSidenav collapsed={collapsed} onToggleCollapse={() => setCollapsed(!collapsed)} />
+        </ThemeProvider>
 
-        {/* Canvas de Contenido Principal (Aprovecha automáticamente el 100% del espacio sobrante) */}
+        {/* Canvas de Contenido Principal (Mantiene SIEMPRE el tema claro original de la aplicación para todos los demás componentes) */}
         <Box
           component="main"
           sx={{
@@ -41,7 +47,7 @@ export const GlobalTemplate: React.FC = () => {
             backgroundColor: "#F9FAFB",
             overflowY: "auto",
             p: { xs: 2, sm: 3, md: 4 },
-            paddingBottom: '0px !important', // Evita que el padding inferior afecte al scroll
+            paddingBottom: "0px !important", // Evita que el padding inferior afecte al scroll
             boxSizing: "border-box",
             transition: "all 0.25s cubic-bezier(0.4, 0, 0.2, 1)",
           }}

@@ -29,4 +29,13 @@ export interface User {
     nombre_plan: string | null;
     nombre_empresa: string | null;
     role: string;
+    last_login: string;
+}
+
+export interface Session {
+    id:               number;
+    device:           string;
+    location:         string;
+    lastActive:       string;
+    isCurrentSession: boolean;
 }

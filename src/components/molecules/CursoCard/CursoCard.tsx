@@ -34,13 +34,21 @@ import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutline';
 import QuizOutlinedIcon from '@mui/icons-material/QuizOutlined';
 import CloudUploadOutlinedIcon from '@mui/icons-material/CloudUploadOutlined';
 import CloudQueueIcon from '@mui/icons-material/CloudQueue';
+import TrackChangesOutlinedIcon from '@mui/icons-material/TrackChangesOutlined';
+import PlayCircleOutlineIcon from '@mui/icons-material/PlayCircleOutline';
+import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
+import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
 
 import { AgregarElementoDialog } from '../Dialogs/AgregarElementoDialog/AgregarElementoDialog';
+import { AgregarVideoDialog, type VideoElementoData } from '../Dialogs/AgregarVideoDialog/AgregarVideoDialog';
+import { ConfirmDialog } from '../Dialogs/ConfirmDialog/ConfirmDialog';
+import { ConfigurarPruebaCompetenciasDialog, type ConfiguracionPruebaData } from '../Dialogs/ConfigurarPruebaCompetenciasDialog/ConfigurarPruebaCompetenciasDialog';
 import type { Curso, ViewMode, ModulosResponse } from '../../../types/Cursos.interface';
 import { GetCursoContenido } from '../../../services/CursosService';
 import { LoadingDialog } from '../Dialogs/LoadingDialog/LoadingDialog';
 import { EditarModuloDialog } from '../Dialogs/EditarModuloDialog/EditarModuloDialog';
 import { ModuleItem } from './ModuleItem';
+import { VistaPreviaModulosRecursosDialog } from '../Dialogs/VistaPreviaModulosRecursosDialog/VistaPreviaModulosRecursosDialog';
 
 interface CourseCardProps {
   data: Curso;
@@ -52,6 +60,9 @@ interface CourseCardProps {
   onDuplicate?: () => void;
   onAddModule?: () => void;
   onAddElement?: (moduleId: string | number, elementData: any) => void;
+  onConfigureInitialCompetency?: () => void;
+  onConfigureFinalCompetency?: () => void;
+  onSaveCompetency?: (data: ConfiguracionPruebaData) => void;
 }
 
 interface StatusChipProps {
@@ -69,14 +80,36 @@ export const CursoCard: React.FC<CourseCardProps> = ({
   onEdit,
   onDuplicate,
   onAddModule,
-  onAddElement
+  onAddElement,
+  onConfigureInitialCompetency,
+  onConfigureFinalCompetency,
+  onSaveCompetency
 }) => {
   // Estado para controlar qué módulo tiene abierto el diálogo de "Agregar elemento"
   const [activeModuleForAdd, setActiveModuleForAdd] = useState<ModulosResponse | null>(null);
   const [activeModuleForEdit, setActiveModuleForEdit] = useState<ModulosResponse | null>(null);
 
+  // Estado para el diálogo de Configurar Prueba de Competencias
+  const [competencyDialogType, setCompetencyDialogType] = useState<'inicial' | 'final' | null>(null);
+
   // Estado para controlar la apertura individual de N módulos
   const [expandedModules, setExpandedModules] = useState<Record<string | number, boolean>>({});
+
+  // Estado para controlar la apertura de Elementos audiovisuales
+  const [isAudioVisualExpanded, setIsAudioVisualExpanded] = useState<boolean>(true);
+  const [openAgregarVideoDialog, setOpenAgregarVideoDialog] = useState<boolean>(false);
+  const [selectedVideoToEdit, setSelectedVideoToEdit] = useState<VideoElementoData | null>(null);
+  const [videoToDelete, setVideoToDelete] = useState<VideoElementoData | null>(null);
+  const [openPreviewDialog, setOpenPreviewDialog] = useState<boolean>(false);
+  const [previewModuleId, setPreviewModuleId] = useState<number | null>(null);
+  const [videosAudioVisuales, setVideosAudioVisuales] = useState<VideoElementoData[]>([
+    {
+      id: 1,
+      titulo: 'Video introductorio',
+      enlaceVimeo: 'https://vimeo.com/...',
+      formato: 'MP4',
+    },
+  ]);
 
   const isMandatory = true; // Falta traer el valor real desde la API para determinar si es obligatorio o no
 
@@ -84,7 +117,7 @@ export const CursoCard: React.FC<CourseCardProps> = ({
 
   const { modulos, recursosPorModulo, lecciones, isSuccess, isLoading: isCursoContenidoLoading } = GetCursoContenido(idCurso ?? 0, {
       enabled: !!idCurso,
-  });  
+  });
 
   const handleExpandToggle = useCallback((nextExpanded?: boolean) => {
     const targetExpanded = nextExpanded !== undefined ? nextExpanded : !isExpanded;
@@ -128,6 +161,22 @@ export const CursoCard: React.FC<CourseCardProps> = ({
     onView?.();
   };
 
+  const handlePreviewClick = () => {
+    setIdCurso(data.id_curso ?? null);
+    setPreviewModuleId(null);
+    setOpenPreviewDialog(true);
+  }
+
+  const handleModulePreviewClick = (moduleId?: number) => {
+    // setIdCurso(data.id_curso ?? null);
+    setPreviewModuleId(moduleId ?? null);
+    setOpenPreviewDialog(true);
+  }
+
+  const handleClosePreviewClick = () => {
+    setOpenPreviewDialog(false);
+  }
+
   const handleGetModuleContent = (moduleId: string | number) => {
     toggleModuleCollapse(moduleId);
   };
@@ -136,6 +185,49 @@ export const CursoCard: React.FC<CourseCardProps> = ({
     const idLeccion = lecciones.find((leccion) => leccion.idModulo === module.id_modulo)?.idLeccion ?? null;
     
     setActiveModuleForAdd({...module, id_leccion: idLeccion});
+  };
+
+  const handleOpenAddVideo = () => {
+    setSelectedVideoToEdit(null);
+    setOpenAgregarVideoDialog(true);
+  };
+
+  const handleEditVideo = (video: VideoElementoData) => {
+    setSelectedVideoToEdit(video);
+    setOpenAgregarVideoDialog(true);
+  };
+
+  const handleCloseVideoDialog = () => {
+    setOpenAgregarVideoDialog(false);
+    setSelectedVideoToEdit(null);
+  };
+
+  const handleSaveVideo = (videoData: VideoElementoData) => {
+    if (selectedVideoToEdit) {
+      setVideosAudioVisuales((prev) =>
+        prev.map((v) => (v.id === selectedVideoToEdit.id ? { ...v, ...videoData } : v))
+      );
+    } else {
+      setVideosAudioVisuales((prev) => [...prev, videoData]);
+    }
+    handleCloseVideoDialog();
+  };
+
+  const handleDeleteVideo = (video: VideoElementoData) => {
+    setVideoToDelete(video);
+  };
+
+  const handleConfirmDeleteVideo = () => {
+    if (videoToDelete) {
+      setVideosAudioVisuales((prev) => prev.filter((v) => v.id !== videoToDelete.id));
+      setVideoToDelete(null);
+    }
+  };
+
+  const handleViewVideo = (video: VideoElementoData) => {
+    if (video.enlaceVimeo && video.enlaceVimeo !== 'https://vimeo.com/...') {
+      window.open(video.enlaceVimeo, '_blank', 'noopener,noreferrer');
+    }
   };
 
   const handleCloseAddDialog = () => {
@@ -155,6 +247,24 @@ export const CursoCard: React.FC<CourseCardProps> = ({
 
   const handleCloseEditDialog = () => {
     setActiveModuleForEdit(null);
+  };
+
+  const handleOpenCompetencyDialog = (tipo: 'inicial' | 'final') => {
+    setCompetencyDialogType(tipo);
+    if (tipo === 'inicial') {
+      onConfigureInitialCompetency?.();
+    } else {
+      onConfigureFinalCompetency?.();
+    }
+  };
+
+  const handleCloseCompetencyDialog = () => {
+    setCompetencyDialogType(null);
+  };
+
+  const handleSaveCompetency = (competencyData: ConfiguracionPruebaData) => {
+    onSaveCompetency?.(competencyData);
+    setCompetencyDialogType(null);
   };
 
   // Helper para renderizar los iconos según tipo de ítem
@@ -272,7 +382,7 @@ export const CursoCard: React.FC<CourseCardProps> = ({
           />
           
           <Tooltip title="Vista previa" arrow placement="top">
-            <IconButton size="small" onClick={handleViewClick} sx={{ p: '5px', color: '#6B7280' }}>
+            <IconButton size="small" onClick={handlePreviewClick} sx={{ p: '5px', color: '#6B7280' }}>
               <VisibilityOutlinedIcon sx={{ fontSize: 18 }} />
             </IconButton>
           </Tooltip>
@@ -365,9 +475,166 @@ export const CursoCard: React.FC<CourseCardProps> = ({
               variant="body2" 
               sx={{ color: '#6B7280', fontSize: '0.875rem' }}
               dangerouslySetInnerHTML={{ __html: '<b>Esta información de donde se obtiene?</b>' }}
-              // dangerouslySetInnerHTML={{ __html: data.descripcion || 'Sin descripción disponible.' }}
             />
           </Paper>
+        </Box>
+
+        {/* Pruebas de Competencias */}
+        <Box sx={{ mb: 2.5 }}>
+          <Stack direction="row" spacing={0.8} alignItems="center" sx={{ mb: 1.5 }}>
+            <TrackChangesOutlinedIcon sx={{ fontSize: 16, color: '#6B7280' }} />
+            <Typography variant="caption" sx={{ fontWeight: 700, color: '#6B7280', letterSpacing: '0.5px' }}>
+              PRUEBAS DE COMPETENCIAS
+            </Typography>
+          </Stack>
+
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
+              gap: 2,
+            }}
+          >
+            {/* Prueba de competencias inicial */}
+            <Paper
+              elevation={0}
+              sx={{
+                p: 1.5,
+                px: 2,
+                borderRadius: '12px',
+                border: '1px solid #E5E7EB',
+                backgroundColor: '#FFFFFF',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 2,
+              }}
+            >
+              <Stack direction="row" spacing={1.5} alignItems="center" sx={{ minWidth: 0 }}>
+                <TrackChangesOutlinedIcon sx={{ fontSize: 20, color: '#9CA3AF', flexShrink: 0 }} />
+                <Box sx={{ minWidth: 0 }}>
+                  <Typography
+                    variant="subtitle2"
+                    sx={{
+                      fontWeight: 600,
+                      color: '#111827',
+                      fontSize: '0.85rem',
+                      lineHeight: 1.3,
+                    }}
+                  >
+                    Prueba de competencias inicial
+                  </Typography>
+                  <Typography
+                    variant="caption"
+                    sx={{
+                      color: '#9CA3AF',
+                      fontSize: '0.75rem',
+                      display: 'block',
+                      lineHeight: 1.2,
+                    }}
+                  >
+                    Sin configurar
+                  </Typography>
+                </Box>
+              </Stack>
+
+              <Button
+                variant="outlined"
+                size="small"
+                startIcon={<AddIcon sx={{ fontSize: '14px !important' }} />}
+                onClick={() => handleOpenCompetencyDialog('inicial')}
+                sx={{
+                  flexShrink: 0,
+                  borderColor: '#E5E7EB',
+                  color: '#4B5563',
+                  textTransform: 'none',
+                  borderRadius: '8px',
+                  height: '30px',
+                  fontSize: '0.75rem',
+                  fontWeight: 500,
+                  px: 1.5,
+                  backgroundColor: '#FFFFFF',
+                  boxShadow: 'none',
+                  '&:hover': {
+                    backgroundColor: '#F9FAFB',
+                    borderColor: '#D1D5DB',
+                  },
+                }}
+              >
+                Configurar
+              </Button>
+            </Paper>
+
+            {/* Prueba de competencias final */}
+            <Paper
+              elevation={0}
+              sx={{
+                p: 1.5,
+                px: 2,
+                borderRadius: '12px',
+                border: '1px solid #E5E7EB',
+                backgroundColor: '#FFFFFF',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 2,
+              }}
+            >
+              <Stack direction="row" spacing={1.5} alignItems="center" sx={{ minWidth: 0 }}>
+                <TrackChangesOutlinedIcon sx={{ fontSize: 20, color: '#9CA3AF', flexShrink: 0 }} />
+                <Box sx={{ minWidth: 0 }}>
+                  <Typography
+                    variant="subtitle2"
+                    sx={{
+                      fontWeight: 600,
+                      color: '#111827',
+                      fontSize: '0.85rem',
+                      lineHeight: 1.3,
+                    }}
+                  >
+                    Prueba de competencias final
+                  </Typography>
+                  <Typography
+                    variant="caption"
+                    sx={{
+                      color: '#9CA3AF',
+                      fontSize: '0.75rem',
+                      display: 'block',
+                      lineHeight: 1.2,
+                    }}
+                  >
+                    Sin configurar
+                  </Typography>
+                </Box>
+              </Stack>
+
+              <Button
+                variant="outlined"
+                size="small"
+                startIcon={<AddIcon sx={{ fontSize: '14px !important' }} />}
+                onClick={() => handleOpenCompetencyDialog('final')}
+                sx={{
+                  flexShrink: 0,
+                  borderColor: '#E5E7EB',
+                  color: '#4B5563',
+                  textTransform: 'none',
+                  borderRadius: '8px',
+                  height: '30px',
+                  fontSize: '0.75rem',
+                  fontWeight: 500,
+                  px: 1.5,
+                  backgroundColor: '#FFFFFF',
+                  boxShadow: 'none',
+                  '&:hover': {
+                    backgroundColor: '#F9FAFB',
+                    borderColor: '#D1D5DB',
+                  },
+                }}
+              >
+                Configurar
+              </Button>
+            </Paper>
+          </Box>
         </Box>
 
         {/* RENDEREADO DINÁMICO DE N MÓDULOS */}
@@ -463,7 +730,7 @@ export const CursoCard: React.FC<CourseCardProps> = ({
                     <Tooltip title="Ver módulo" arrow>
                       <IconButton 
                         size="small" 
-                        onClick={() => handleGetModuleContent(module.id_modulo)}
+                        onClick={() => handleModulePreviewClick(module.id_modulo)}
                         sx={{ p: '4px', color: '#9CA3AF', '&:hover': { backgroundColor: '#F3F4F6' } }}
                       >
                         <VisibilityOutlinedIcon sx={{ fontSize: 16 }} />
@@ -556,6 +823,183 @@ export const CursoCard: React.FC<CourseCardProps> = ({
               </Box>
             );
           })}
+          
+          {/* SECCIÓN ELEMENTOS AUDIOVISUALES */}
+          <Box
+            sx={{
+              borderTop: modulos.length > 0 ? '1px solid #E5E7EB' : 'none',
+              backgroundColor: '#FFFFFF',
+            }}
+          >
+            {/* 1. HEADER ELEMENTOS AUDIOVISUALES */}
+            <Box
+              sx={{
+                p: 1.5,
+                px: 2,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+              }}
+            >
+              <Stack
+                direction="row"
+                spacing={1}
+                alignItems="center"
+                onClick={() => setIsAudioVisualExpanded((prev) => !prev)}
+                sx={{ cursor: 'pointer', flexGrow: 1 }}
+              >
+                {isAudioVisualExpanded ? (
+                  <KeyboardArrowDownIcon sx={{ color: '#6B7280', fontSize: 20 }} />
+                ) : (
+                  <KeyboardArrowRightIcon sx={{ color: '#6B7280', fontSize: 20 }} />
+                )}
+                <PlayCircleOutlineIcon sx={{ color: '#C026D3', fontSize: 18 }} />
+                <Typography variant="subtitle2" sx={{ fontWeight: 500, color: '#111827', fontSize: '0.9rem' }}>
+                  Elementos audiovisuales
+                </Typography>
+              </Stack>
+
+              <Typography variant="caption" sx={{ color: '#9CA3AF', fontWeight: 600, fontSize: '0.7rem' }}>
+                FIJO · NO EDITABLE
+              </Typography>
+            </Box>
+
+            {/* 2. BARRA DE ACCIONES */}
+            <Box
+              sx={{
+                px: 2,
+                py: 1,
+                pl: 4.5,
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                borderTop: '1px solid #F9FAFB',
+                background: 'rgb(249, 248, 246)',
+              }}
+            >
+              <Typography
+                variant="caption"
+                sx={{ fontSize: '11px', fontWeight: 600, color: '#767470', letterSpacing: '0.5px' }}
+              >
+                VIDEOS DEL CURSO — SE MUESTRAN A LOS ALUMNOS JUNTO CON LOS MÓDULOS
+              </Typography>
+
+              <Button
+                variant="contained"
+                size="small"
+                startIcon={<AddIcon sx={{ fontSize: '16px !important' }} />}
+                onClick={handleOpenAddVideo}
+                sx={{
+                  backgroundColor: '#111827',
+                  color: '#FFF',
+                  borderRadius: '4px',
+                  textTransform: 'none',
+                  fontSize: '0.75rem',
+                  fontWeight: 400,
+                  boxShadow: 'none',
+                  height: '24px',
+                  '&:hover': { backgroundColor: '#374151', boxShadow: 'none' },
+                }}
+              >
+                Agregar elemento
+              </Button>
+            </Box>
+
+            {/* 3. CONTENIDO COLAPSABLE */}
+            <Collapse in={isAudioVisualExpanded}>
+              <Box sx={{ p: 2, pl: 4.5, pt: 1.5, pb: 2, backgroundColor: '#FFFFFF' }}>
+                {videosAudioVisuales.length === 0 ? (
+                  <Typography variant="body2" sx={{ color: '#9CA3AF', fontStyle: 'italic', fontSize: '0.825rem', py: 1 }}>
+                    No hay elementos audiovisuales. Haz clic en "Agregar elemento" para registrar un video.
+                  </Typography>
+                ) : (
+                  <Stack spacing={1}>
+                    {videosAudioVisuales.map((video) => (
+                      <Paper
+                        key={video.id}
+                        elevation={0}
+                        sx={{
+                          p: 1.2,
+                          px: 2,
+                          borderRadius: '8px',
+                          border: '1px solid #E5E7EB',
+                          backgroundColor: '#FFFFFF',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                        }}
+                      >
+                        <Stack direction="row" spacing={1} alignItems="center">
+                          <PlayCircleOutlineIcon sx={{ fontSize: 18, color: '#C026D3' }} />
+                          <Typography variant="body2" sx={{ fontWeight: 500, color: '#1F2937', fontSize: '0.875rem' }}>
+                            {video.titulo}
+                          </Typography>
+                          <Box
+                            component="span"
+                            sx={{
+                              backgroundColor: '#F3F4F6',
+                              color: '#6B7280',
+                              fontSize: '0.65rem',
+                              fontWeight: 700,
+                              borderRadius: '4px',
+                              px: 0.8,
+                              py: 0.2,
+                              lineHeight: 1,
+                            }}
+                          >
+                            {video.formato || 'MP4'}
+                          </Box>
+                        </Stack>
+
+                        <Stack direction="row" spacing={0.5} alignItems="center">
+                          <Tooltip title="Fijo · No editable" arrow>
+                            <Box sx={{ display: 'flex', alignItems: 'center', mr: 0.5 }}>
+                              <LockOutlinedIcon sx={{ fontSize: 15, color: '#9CA3AF' }} />
+                            </Box>
+                          </Tooltip>
+
+                          <Divider orientation="vertical" flexItem sx={{ height: 16, my: 'auto', mr: 0.5, borderColor: '#E5E7EB' }} />
+
+                          <Tooltip title="Ver video" arrow>
+                            <IconButton
+                              size="small"
+                              onClick={() => handleViewVideo(video)}
+                              sx={{ p: '4px', color: '#9CA3AF', '&:hover': { backgroundColor: '#F3F4F6' } }}
+                            >
+                              <VisibilityOutlinedIcon sx={{ fontSize: 16 }} />
+                            </IconButton>
+                          </Tooltip>
+                          <Tooltip title="Editar" arrow>
+                            <IconButton
+                              size="small"
+                              onClick={() => handleEditVideo(video)}
+                              sx={{ p: '4px', color: '#9CA3AF', '&:hover': { backgroundColor: '#F3F4F6' } }}
+                            >
+                              <EditOutlinedIcon sx={{ fontSize: 16 }} />
+                            </IconButton>
+                          </Tooltip>
+                          <Tooltip title="Descargar" arrow>
+                            <IconButton size="small" sx={{ p: '4px', color: '#9CA3AF', '&:hover': { backgroundColor: '#F3F4F6' } }}>
+                              <FileDownloadOutlinedIcon sx={{ fontSize: 16 }} />
+                            </IconButton>
+                          </Tooltip>
+                          <Tooltip title="Eliminar" arrow>
+                            <IconButton
+                              size="small"
+                              onClick={() => handleDeleteVideo(video)}
+                              sx={{ p: '4px', color: '#EF4444', '&:hover': { backgroundColor: '#FEE2E2' } }}
+                            >
+                              <DeleteOutlineOutlinedIcon sx={{ fontSize: 16 }} />
+                            </IconButton>
+                          </Tooltip>
+                        </Stack>
+                      </Paper>
+                    ))}
+                  </Stack>
+                )}
+              </Box>
+            </Collapse>
+          </Box>
         </Paper>
       </Box>
 
@@ -571,8 +1015,40 @@ export const CursoCard: React.FC<CourseCardProps> = ({
         modulo={activeModuleForEdit}
         onClose={handleCloseEditDialog}
       />
+      <ConfigurarPruebaCompetenciasDialog
+        open={Boolean(competencyDialogType)}
+        tipoPrueba={competencyDialogType}
+        cursoTitulo={data?.titulo || 'Fundamentos de Administración'}
+        onClose={handleCloseCompetencyDialog}
+        onSave={handleSaveCompetency}
+      />
+      {/* DIÁLOGO AGREGAR / EDITAR VIDEO DE ELEMENTOS AUDIOVISUALES */}
+      <AgregarVideoDialog
+        open={openAgregarVideoDialog}
+        onClose={handleCloseVideoDialog}
+        onSave={handleSaveVideo}
+        initialData={selectedVideoToEdit}
+      />
+      {/* DIÁLOGO CONFIRMAR ELIMINACIÓN DE VIDEO */}
+      <ConfirmDialog
+        isOpen={Boolean(videoToDelete)}
+        textoAccion="Eliminar video"
+        textoConfirmacion={`¿Estás seguro de que deseas eliminar el video "${videoToDelete?.titulo || ''}"?`}
+        onClose={() => setVideoToDelete(null)}
+        onConfirm={handleConfirmDeleteVideo}
+      />
       </Paper>
-      <LoadingDialog isOpen={isCursoContenidoLoading} />
+      <VistaPreviaModulosRecursosDialog
+        open={openPreviewDialog}
+        onClose={handleClosePreviewClick}
+        cursoData={data}
+        modulosData={modulos}
+        recursosData={recursosPorModulo}
+        type={previewModuleId === null ? 'curso' : 'modulo'}
+        initialModuleId={previewModuleId}
+        isLoading={isCursoContenidoLoading}
+      />
+      <LoadingDialog isOpen={isCursoContenidoLoading && !openPreviewDialog} />
     </>
   );
 
@@ -797,8 +1273,18 @@ export const CursoCard: React.FC<CourseCardProps> = ({
         }}
         modulo={activeModuleForAdd}
       />
+      <VistaPreviaModulosRecursosDialog 
+        open={openPreviewDialog}
+        onClose={handleClosePreviewClick}
+        cursoData={data}
+        modulosData={modulos}
+        recursosData={recursosPorModulo}
+        type={previewModuleId === null ? 'curso' : 'modulo'}
+        initialModuleId={previewModuleId}
+        isLoading={isCursoContenidoLoading}
+      />
       </Paper>
-      <LoadingDialog isOpen={isCursoContenidoLoading} />
+      <LoadingDialog isOpen={isCursoContenidoLoading && !openPreviewDialog} />
     </>
   );
 };

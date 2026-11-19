@@ -89,7 +89,7 @@ export const EditarRecursoDialog: React.FC<EditarRecursoDialogProps> = ({
   }
 
   return (
-    <Dialog isOpen={open} sxProps={{ width: 450, backgroundColor: '#FFF' }}>
+    <Dialog isOpen={open} sxProps={{ width: 520, backgroundColor: '#FFF' }}>
         <Box sx={{p:3}}>
         {
             renderTipoRecurso()

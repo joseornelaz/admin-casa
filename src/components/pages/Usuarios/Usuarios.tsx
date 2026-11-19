@@ -12,6 +12,8 @@ import type { UsuariosFilterParams } from "../../../types/Usuario.interface";
 import PersonAddAltOutlinedIcon from '@mui/icons-material/PersonAddAltOutlined';
 import ShieldOutlinedIcon from '@mui/icons-material/ShieldOutlined';
 import AutoStoriesOutlinedIcon from '@mui/icons-material/AutoStoriesOutlined';
+import { AsignacionMateriasTable } from "./AsignacionMateriasTable";
+import { UsuarioPermisos } from "./UsuarioPermisos";
 
 /** Etiquetas de las pestañas, en el mismo orden del <Tabs> */
 const TAB_LABELS = ["Gestión de usuarios", "Permisos", "Asignación de materias"];
@@ -121,12 +123,12 @@ const Usuarios: React.FC = () => {
 
       {/* Contenido: Permisos */}
       <TabPanel value={tabValue} index={1}>
-        {/* TODO: Implementar matriz de permisos por rol */}
+        <UsuarioPermisos />
       </TabPanel>
 
       {/* Contenido: Asignación de materias */}
       <TabPanel value={tabValue} index={2}>
-        {/* TODO: Implementar asignación de docentes/tutores a materias */}
+        <AsignacionMateriasTable />
       </TabPanel>
 
       {/* Diálogo de alta de usuario (flujo de 5 pasos) */}

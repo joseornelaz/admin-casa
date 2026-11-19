@@ -18,6 +18,7 @@ import { Dialog } from "../../../atoms/Dialog/Dialog";
 import { useNotification } from "../../../../providers/NotificationProvider";
 import type { EstadoUsuario, NivelAcceso, NuevoUsuario, RolUsuario, TipoUsuario } from "../../../../types/Usuario.interface";
 import { createButtonSx, primaryButtonSx, secondaryButtonSx } from "@styles";
+import { TextMaskCustom } from "../../TextMask/TextMask";
 
 export type RegistrarUsuariosDialogProps = {
   isOpen?: boolean;
@@ -336,7 +337,7 @@ type StepGeneralProps = {
 };
 
 const StepGeneral: React.FC<StepGeneralProps> = ({ form, update, correoInvalido }) => (
-  <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+  <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
     <TextField
       label="Nombre completo *"
       placeholder="Apellidos, Nombre"
@@ -370,15 +371,17 @@ const StepGeneral: React.FC<StepGeneralProps> = ({ form, update, correoInvalido 
 
     <TextField
       label="Teléfono (opcional)"
-      placeholder="662 000 0000"
+      placeholder="Teléfono"
       type="tel"
       value={form.telefono}
       onChange={(event) => update("telefono", event.target.value)}
       slotProps={{
         inputLabel: { shrink: true },
         htmlInput: { inputMode: "tel" },
+        input: {
+          inputComponent: TextMaskCustom as any,
+        },
       }}
-    //   sx={fieldSx}
     />
   </Box>
 );
@@ -447,33 +450,6 @@ const StepRoles: React.FC<StepRolesProps> = ({ form, update, togglePermiso }) =>
         ))}
         </Select>
     </FormControl>
-    {/* <TextField
-      select
-      label="Rol"
-      value={form.rol}
-      onChange={(event) => update("rol", event.target.value as RolUsuario)}
-      slotProps={{
-        inputLabel: { shrink: true },
-        select: {
-          displayEmpty: true,
-          renderValue: (selected) =>
-            selected ? (
-              String(selected)
-            ) : (
-              <Box component="span" sx={{ color: "#9CA3AF" }}>
-                Selecciona un rol
-              </Box>
-            ),
-        },
-      }}    
-    >
-      {ROLES.map((rol) => (
-        <MenuItem key={rol} value={rol} sx={{ fontSize: "0.88rem" }}>
-          {rol}
-        </MenuItem>
-      ))}
-    </TextField> */}
-
     <Box>
       <FieldLabel>Permisos</FieldLabel>
       <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
@@ -532,7 +508,7 @@ type StepAsignacionProps = {
 };
 
 const StepAsignacion: React.FC<StepAsignacionProps> = ({ form, update }) => (
-  <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+  <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
     <FormControl fullWidth size="small">
         <InputLabel id="Campus-label">Campus</InputLabel>
         <Select
@@ -549,33 +525,6 @@ const StepAsignacion: React.FC<StepAsignacionProps> = ({ form, update }) => (
         ))}
         </Select>
     </FormControl>
-    {/* <TextField
-      select
-      label="Campus"
-      value={form.campus}
-      onChange={(event) => update("campus", event.target.value)}
-      slotProps={{
-        inputLabel: { shrink: true },
-        select: {
-          displayEmpty: true,
-          renderValue: (selected) =>
-            selected ? (
-              String(selected)
-            ) : (
-              <Box component="span" sx={selectPlaceholderSx}>
-                Selecciona un campus
-              </Box>
-            ),
-        },
-      }}
-    //   sx={fieldSx}
-    >
-      {CAMPUS.map((campus) => (
-        <MenuItem key={campus} value={campus} sx={{ fontSize: "0.88rem" }}>
-          {campus}
-        </MenuItem>
-      ))}
-    </TextField> */}
 
     <FormControl fullWidth size="small">
         <InputLabel id="programa-label">Programa (opcional)</InputLabel>
@@ -594,28 +543,12 @@ const StepAsignacion: React.FC<StepAsignacionProps> = ({ form, update }) => (
         </Select>
     </FormControl>
 
-    {/* <TextField
-      select
-      label="Programa (opcional)"
-      value={form.programa}
-      onChange={(event) => update("programa", event.target.value)}
-      slotProps={{ inputLabel: { shrink: true } }}
-    //   sx={fieldSx}
-    >
-      {PROGRAMAS.map((programa) => (
-        <MenuItem key={programa} value={programa} sx={{ fontSize: "0.88rem" }}>
-          {programa}
-        </MenuItem>
-      ))}
-    </TextField> */}
-
     <TextField
       label="Unidad académica (opcional)"
       placeholder="Ej. Escuela de Negocios"
       value={form.unidadAcademica}
       onChange={(event) => update("unidadAcademica", event.target.value)}
       slotProps={{ inputLabel: { shrink: true } }}
-    //   sx={fieldSx}
     />
   </Box>
 );
@@ -872,9 +805,10 @@ export const RegistrarUsuariosDialog: React.FC<RegistrarUsuariosDialogProps> = (
         <Box
           ref={contentRef}
           sx={{
-            px: 3,
-            pt: 2,
-            pb: 2.5,
+            p: 3,
+            // px: 3,
+            // pt: 2,
+            // pb: 2.5,
             minHeight: { xs: 210, sm: 224 },
             overflowY: "auto",
             flex: 1,

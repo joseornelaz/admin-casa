@@ -11,18 +11,23 @@ import {
   MenuItem,
   Badge,
   Button,
+  Tooltip,
 } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
 import NotificationsNoneIcon from "@mui/icons-material/NotificationsNone";
 import ExploreOutlinedIcon from "@mui/icons-material/ExploreOutlined";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
+import LightModeOutlinedIcon from "@mui/icons-material/LightModeOutlined";
+import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined";
 import { useNavigate } from "react-router-dom";
 import { AppRoutingPaths } from "@constants";
 import { GetPlanesEstudioTotalAlumnos } from "../../../services/PlanesEstudioService";
 import type { EmpresaPlanesResponse } from "../../../types/PlanesEstudio.interface";
+import { useThemeMode } from "../../../themes/theme";
 
 export const GlobalHeader: React.FC = () => {
   const { logout, planEstudioSelected, setPlanEstudioSelected } = useAuth();
+  const { mode, toggleTheme } = useThemeMode();
   const navigate = useNavigate();
   const [orgMenuAnchor, setOrgMenuAnchor] = useState<null | HTMLElement>(null);
   const [userMenuAnchor, setUserMenuAnchor] = useState<null | HTMLElement>(null);
@@ -65,8 +70,10 @@ export const GlobalHeader: React.FC = () => {
 
   const handleLogout = async () => {
     setUserMenuAnchor(null);
+    const savedTheme = localStorage.getItem("themeMode");
     await logout();
     localStorage.clear();
+    if (savedTheme) localStorage.setItem("themeMode", savedTheme);
     navigate("/");
   };
 
@@ -75,14 +82,15 @@ export const GlobalHeader: React.FC = () => {
       sx={{
         width: "100%",
         height: "56px",
-        backgroundColor: "#111315",
-        color: "#FFFFFF",
+        backgroundColor: "background.paper",
+        color: "text.primary",
         display: "flex",
         alignItems: "center",
         justifyContent: "space-between",
         px: 2.5,
         boxSizing: "border-box",
-        borderBottom: "1px solid rgba(255, 255, 255, 0.08)",
+        borderBottom: "1px solid",
+        borderColor: "divider",
         zIndex: 1100,
       }}
     >
@@ -94,8 +102,8 @@ export const GlobalHeader: React.FC = () => {
             sx={{
               width: 28,
               height: 28,
-              backgroundColor: "#FFFFFF",
-              color: "#111315",
+              backgroundColor: (theme) => (theme.palette.mode === "dark" ? "#FFFFFF" : "#111315"),
+              color: (theme) => (theme.palette.mode === "dark" ? "#111315" : "#FFFFFF"),
               fontWeight: 900,
               fontSize: "0.85rem",
               borderRadius: "6px",
@@ -106,13 +114,13 @@ export const GlobalHeader: React.FC = () => {
           >
             A
           </Box>
-          <Typography variant="subtitle1" sx={{ fontWeight: 800, color: "#FFFFFF", fontSize: "0.95rem" }}>
+          <Typography variant="subtitle1" sx={{ fontWeight: 800, color: "text.primary", fontSize: "0.95rem" }}>
             Admin Global
           </Typography>
         </Stack>
 
         {/* Separador vertical */}
-        <Box sx={{ width: "1px", height: "20px", backgroundColor: "rgba(255, 255, 255, 0.15)" }} />
+        <Box sx={{ width: "1px", height: "20px", backgroundColor: "divider" }} />
 
         {/* Selector de Organización (Pill Dropdown) */}
         <Button
@@ -122,8 +130,10 @@ export const GlobalHeader: React.FC = () => {
               sx={{
                 minWidth: 30,
                 height: 18,
-                backgroundColor: "#FFFFFF",
-                color: "#1E293B",
+                backgroundColor: (theme) =>
+                  theme.palette.mode === "dark" ? "#FFFFFF" : "#1E293B",
+                color: (theme) =>
+                  theme.palette.mode === "dark" ? "#1E293B" : "#FFFFFF",
                 fontSize: "0.6rem",
                 fontWeight: 800,
                 borderRadius: "4px",
@@ -136,19 +146,22 @@ export const GlobalHeader: React.FC = () => {
               {selectedOrg?.badgeText}
             </Box>
           }
-          endIcon={<KeyboardArrowDownIcon sx={{ fontSize: 16, color: "#9CA3AF" }} />}
+          endIcon={<KeyboardArrowDownIcon sx={{ fontSize: 16, color: "text.secondary" }} />}
           sx={{
-            backgroundColor: "rgba(255, 255, 255, 0.06)",
-            color: "#FFFFFF",
+            backgroundColor: (theme) =>
+              theme.palette.mode === "dark" ? "rgba(255, 255, 255, 0.06)" : "rgba(0, 0, 0, 0.04)",
+            color: "text.primary",
             textTransform: "none",
             fontWeight: 700,
             fontSize: "0.82rem",
             borderRadius: "8px",
             px: 1.5,
             py: 0.5,
-            border: "1px solid rgba(255, 255, 255, 0.1)",
+            border: "1px solid",
+            borderColor: "divider",
             "&:hover": {
-              backgroundColor: "rgba(255, 255, 255, 0.12)",
+              backgroundColor: (theme) =>
+                theme.palette.mode === "dark" ? "rgba(255, 255, 255, 0.12)" : "rgba(0, 0, 0, 0.08)",
             },
           }}
         >
@@ -163,12 +176,16 @@ export const GlobalHeader: React.FC = () => {
           slotProps={{
             paper: {
               sx: {
-                backgroundColor: "#1F2937",
-                color: "#FFFFFF",
+                backgroundColor: "background.paper",
+                color: "text.primary",
                 borderRadius: "10px",
                 mt: 1,
-                boxShadow: "0px 8px 24px rgba(0,0,0,0.4)",
-                border: "1px solid rgba(255,255,255,0.1)",
+                boxShadow: (theme) =>
+                  theme.palette.mode === "dark"
+                    ? "0px 8px 24px rgba(0,0,0,0.4)"
+                    : "0px 8px 24px rgba(0,0,0,0.12)",
+                border: "1px solid",
+                borderColor: "divider",
               },
             },
           }}
@@ -181,15 +198,17 @@ export const GlobalHeader: React.FC = () => {
                 fontSize: "0.85rem",
                 fontWeight: 500,
                 gap: 1.5,
-                "&:hover": { backgroundColor: "rgba(255, 255, 255, 0.08)" },
+                "&:hover": { backgroundColor: "action.hover" },
               }}
             >
               <Box
                 sx={{
                   minWidth: 30,
                   height: 20,
-                  backgroundColor: "#FFFFFF",
-                  color: "#1E293B",
+                  backgroundColor: (theme) =>
+                    theme.palette.mode === "dark" ? "#FFFFFF" : "#1E293B",
+                  color: (theme) =>
+                    theme.palette.mode === "dark" ? "#1E293B" : "#FFFFFF",
                   fontSize: "0.65rem",
                   fontWeight: 600,
                   borderRadius: "4px",
@@ -212,36 +231,41 @@ export const GlobalHeader: React.FC = () => {
         sx={{
           display: { xs: "none", md: "flex" },
           alignItems: "center",
-          backgroundColor: "rgba(255, 255, 255, 0.06)",
+          backgroundColor: (theme) =>
+            theme.palette.mode === "dark" ? "rgba(255, 255, 255, 0.06)" : "rgba(0, 0, 0, 0.04)",
           borderRadius: "10px",
           px: 1.5,
           py: 0.5,
           width: { md: "320px", lg: "420px" },
-          border: "1px solid rgba(255, 255, 255, 0.08)",
+          border: "1px solid",
+          borderColor: "divider",
           transition: "all 0.2s ease",
           "&:focus-within": {
-            borderColor: "rgba(255, 255, 255, 0.25)",
-            backgroundColor: "rgba(255, 255, 255, 0.09)",
+            borderColor: (theme) =>
+              theme.palette.mode === "dark" ? "rgba(255, 255, 255, 0.25)" : "rgba(0, 0, 0, 0.2)",
+            backgroundColor: (theme) =>
+              theme.palette.mode === "dark" ? "rgba(255, 255, 255, 0.09)" : "rgba(0, 0, 0, 0.06)",
           },
         }}
       >
-        <SearchIcon sx={{ color: "#6B7280", fontSize: 18, mr: 1 }} />
+        <SearchIcon sx={{ color: "text.secondary", fontSize: 18, mr: 1 }} />
         <InputBase
           placeholder="Buscar alumno, folio A1, módulo..."
           sx={{
-            color: "#FFFFFF",
+            color: "text.primary",
             fontSize: "0.82rem",
             flex: 1,
             "& input::placeholder": {
-              color: "#6B7280",
+              color: "text.secondary",
               opacity: 1,
             },
           }}
         />
         <Box
           sx={{
-            backgroundColor: "rgba(255, 255, 255, 0.08)",
-            color: "#6B7280",
+            backgroundColor: (theme) =>
+              theme.palette.mode === "dark" ? "rgba(255, 255, 255, 0.08)" : "rgba(0, 0, 0, 0.06)",
+            color: "text.secondary",
             fontSize: "0.65rem",
             fontWeight: 700,
             px: 0.8,
@@ -260,8 +284,9 @@ export const GlobalHeader: React.FC = () => {
         <Button
           startIcon={<ExploreOutlinedIcon sx={{ fontSize: 16 }} />}
           sx={{
-            color: "#9CA3AF",
-            backgroundColor: "rgba(255, 255, 255, 0.04)",
+            color: "text.secondary",
+            backgroundColor: (theme) =>
+              theme.palette.mode === "dark" ? "rgba(255, 255, 255, 0.04)" : "rgba(0, 0, 0, 0.04)",
             textTransform: "none",
             fontWeight: 600,
             fontSize: "0.78rem",
@@ -269,32 +294,68 @@ export const GlobalHeader: React.FC = () => {
             px: 1.2,
             py: 0.4,
             "&:hover": {
-              backgroundColor: "rgba(255, 255, 255, 0.08)",
-              color: "#FFFFFF",
+              backgroundColor: (theme) =>
+                theme.palette.mode === "dark" ? "rgba(255, 255, 255, 0.08)" : "rgba(0, 0, 0, 0.08)",
+              color: "text.primary",
             },
           }}
         >
           Recorrido
         </Button>
 
-        {/* Campana de Notificaciones */}
-        <IconButton
-          size="small"
-          sx={{
-            color: "#9CA3AF",
-            backgroundColor: "rgba(255, 255, 255, 0.04)",
-            borderRadius: "8px",
-            p: 0.8,
-            "&:hover": {
-              backgroundColor: "rgba(255, 255, 255, 0.08)",
-              color: "#FFFFFF",
-            },
-          }}
+        {/* Botón Apariencia: LightMode / DarkMode */}
+        <Tooltip
+          title={mode === "dark" ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
+          arrow
+          placement="bottom"
         >
-          <Badge variant="dot" color="error" slotProps={{ badge: { sx: { backgroundColor: "#EF4444" } } }}>
-            <NotificationsNoneIcon sx={{ fontSize: 18 }} />
-          </Badge>
-        </IconButton>
+          <IconButton
+            size="small"
+            onClick={toggleTheme}
+            aria-label="Cambiar tema de color"
+            sx={{
+              color: "text.secondary",
+              backgroundColor: (theme) =>
+                theme.palette.mode === "dark" ? "rgba(255, 255, 255, 0.04)" : "rgba(0, 0, 0, 0.04)",
+              borderRadius: "8px",
+              p: 0.8,
+              "&:hover": {
+                backgroundColor: (theme) =>
+                  theme.palette.mode === "dark" ? "rgba(255, 255, 255, 0.08)" : "rgba(0, 0, 0, 0.08)",
+                color: "text.primary",
+              },
+            }}
+          >
+            {mode === "dark" ? (
+              <LightModeOutlinedIcon sx={{ fontSize: 18 }} />
+            ) : (
+              <DarkModeOutlinedIcon sx={{ fontSize: 18 }} />
+            )}
+          </IconButton>
+        </Tooltip>
+
+        {/* Campana de Notificaciones */}
+        <Tooltip title="Notificaciones" arrow placement="bottom">
+          <IconButton
+            size="small"
+            sx={{
+              color: "text.secondary",
+              backgroundColor: (theme) =>
+                theme.palette.mode === "dark" ? "rgba(255, 255, 255, 0.04)" : "rgba(0, 0, 0, 0.04)",
+              borderRadius: "8px",
+              p: 0.8,
+              "&:hover": {
+                backgroundColor: (theme) =>
+                  theme.palette.mode === "dark" ? "rgba(255, 255, 255, 0.08)" : "rgba(0, 0, 0, 0.08)",
+                color: "text.primary",
+              },
+            }}
+          >
+            <Badge variant="dot" color="error" slotProps={{ badge: { sx: { backgroundColor: "#EF4444" } } }}>
+              <NotificationsNoneIcon sx={{ fontSize: 18 }} />
+            </Badge>
+          </IconButton>
+        </Tooltip>
 
         {/* Perfil de Usuario Dropdown */}
         <Stack
@@ -304,14 +365,16 @@ export const GlobalHeader: React.FC = () => {
           onClick={handleOpenUserMenu}
           sx={{
             cursor: "pointer",
-            backgroundColor: "rgba(255, 255, 255, 0.04)",
+            backgroundColor: (theme) =>
+              theme.palette.mode === "dark" ? "rgba(255, 255, 255, 0.04)" : "rgba(0, 0, 0, 0.04)",
             borderRadius: "20px",
             pl: 0.5,
             pr: 1.2,
             py: 0.4,
             transition: "all 0.2s ease",
             "&:hover": {
-              backgroundColor: "rgba(255, 255, 255, 0.09)",
+              backgroundColor: (theme) =>
+                theme.palette.mode === "dark" ? "rgba(255, 255, 255, 0.09)" : "rgba(0, 0, 0, 0.08)",
             },
           }}
         >
@@ -327,10 +390,10 @@ export const GlobalHeader: React.FC = () => {
           >
             AA
           </Avatar>
-          <Typography variant="body2" sx={{ fontWeight: 600, color: "#FFFFFF", fontSize: "0.8rem" }}>
+          <Typography variant="body2" sx={{ fontWeight: 600, color: "text.primary", fontSize: "0.8rem" }}>
             Ana Belén Ávila
           </Typography>
-          <KeyboardArrowDownIcon sx={{ fontSize: 14, color: "#9CA3AF" }} />
+          <KeyboardArrowDownIcon sx={{ fontSize: 14, color: "text.secondary" }} />
         </Stack>
 
         {/* Menú de Perfil */}
@@ -338,15 +401,21 @@ export const GlobalHeader: React.FC = () => {
           anchorEl={userMenuAnchor}
           open={Boolean(userMenuAnchor)}
           onClose={() => setUserMenuAnchor(null)}
-          PaperProps={{
-            sx: {
-              backgroundColor: "#1F2937",
-              color: "#FFFFFF",
-              borderRadius: "10px",
-              mt: 1,
-              minWidth: "160px",
-              boxShadow: "0px 8px 24px rgba(0,0,0,0.4)",
-              border: "1px solid rgba(255,255,255,0.1)",
+          slotProps={{
+            paper: {
+              sx: {
+                backgroundColor: "background.paper",
+                color: "text.primary",
+                borderRadius: "10px",
+                mt: 1,
+                minWidth: "160px",
+                boxShadow: (theme) =>
+                  theme.palette.mode === "dark"
+                    ? "0px 8px 24px rgba(0,0,0,0.4)"
+                    : "0px 8px 24px rgba(0,0,0,0.12)",
+                border: "1px solid",
+                borderColor: "divider",
+              },
             },
           }}
         >
@@ -355,11 +424,14 @@ export const GlobalHeader: React.FC = () => {
               setUserMenuAnchor(null);
               navigate(AppRoutingPaths.SELECCION_ESPACIO);
             }}
-            sx={{ fontSize: "0.85rem", fontWeight: 600 }}
+            sx={{ fontSize: "0.85rem", fontWeight: 600, "&:hover": { backgroundColor: "action.hover" } }}
           >
             Cambiar espacio
           </MenuItem>
-          <MenuItem onClick={handleLogout} sx={{ fontSize: "0.85rem", fontWeight: 600, color: "#F87171" }}>
+          <MenuItem
+            onClick={handleLogout}
+            sx={{ fontSize: "0.85rem", fontWeight: 600, color: "#F87171", "&:hover": { backgroundColor: "action.hover" } }}
+          >
             Cerrar sesión
           </MenuItem>
         </Menu>
