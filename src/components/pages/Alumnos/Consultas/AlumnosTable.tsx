@@ -137,7 +137,7 @@ export const AlumnosTable: React.FC = () => {
   };
 
   const renderCondicionChip = (tipo: string, label: string) => {
-    let bg = "#F9FAFB";
+    let bg = "#F4F3F0";
     let border = "#E5E7EB";
     let color = "#6B7280";
 
@@ -233,7 +233,7 @@ export const AlumnosTable: React.FC = () => {
         }}
       >
         <Table sx={{ minWidth: 900 }}>
-          <TableHead sx={{ backgroundColor: "#F9FAFB" }}>
+          <TableHead sx={{ backgroundColor: "background.default" }}>
             <TableRow>
               <TableCell sx={{ color: "#6B7280", fontWeight: 700, fontSize: "0.7rem", letterSpacing: "0.5px", pl: 3 }}>
                 ALUMNO / MATRÍCULA
@@ -260,7 +260,7 @@ export const AlumnosTable: React.FC = () => {
                 sx={{
                   borderLeft: `4px solid ${row.borderColor}`,
                   transition: "background-color 0.15s ease",
-                  "&:hover": { backgroundColor: "#F9FAFB" },
+                  "&:hover": { backgroundColor: "background.default" },
                   "&:hover .action-icons": {
                     opacity: 1,
                     visibility: "visible",
@@ -467,7 +467,7 @@ export const AlumnosTable: React.FC = () => {
                           color: "#374151",
                           borderColor: "#D1D5DB",
                           borderRadius: "6px",
-                          "&:hover": { borderColor: "#9CA3AF", backgroundColor: "#F9FAFB" },
+                          "&:hover": { borderColor: "#9CA3AF", backgroundColor: "background.default" },
                         }}
                       >
                         Ir
@@ -491,7 +491,7 @@ export const AlumnosTable: React.FC = () => {
                           fontWeight: 600,
                           py: 0.4,
                           px: 1.5,
-                          "&:hover": { borderColor: "#9CA3AF", backgroundColor: "#F9FAFB" },
+                          "&:hover": { borderColor: "#9CA3AF", backgroundColor: "background.default" },
                           "&:disabled": { borderColor: "#E5E7EB", color: "#D1D5DB" },
                         }}
                       >
@@ -512,7 +512,7 @@ export const AlumnosTable: React.FC = () => {
                           fontWeight: 600,
                           py: 0.4,
                           px: 1.5,
-                          "&:hover": { borderColor: "#9CA3AF", backgroundColor: "#F9FAFB" },
+                          "&:hover": { borderColor: "#9CA3AF", backgroundColor: "background.default" },
                         }}
                       >
                         Siguiente

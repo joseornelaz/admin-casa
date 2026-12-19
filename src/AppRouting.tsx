@@ -79,6 +79,22 @@ export const AppRouting = createHashRouter([
                                 Component: Component.Cursos
                             },
                             {
+                                path: AppRoutingPaths.EDITAR_GRUPO,
+                                Component: Component.EditarGrupo
+                            },
+                            {
+                                path: AppRoutingPaths.EDITAR_CURSO,
+                                Component: Component.EditarCurso
+                            },
+                            {
+                                path: AppRoutingPaths.EDITAR_MODULO,
+                                Component: Component.EditarModulo
+                            },
+                            {
+                                path: AppRoutingPaths.EDITAR_CONTENIDO,
+                                Component: Component.EditarContenido
+                            },
+                            {
                                 path: AppRoutingPaths.REPORTES,
                                 Component: Component.Reportes
                             },
@@ -89,6 +105,14 @@ export const AppRouting = createHashRouter([
                             {
                                 path: AppRoutingPaths.USUARIOS,
                                 Component: Component.Usuarios
+                            },
+                            {
+                                path: AppRoutingPaths.SOLICITUDES,
+                                Component: Component.Solicitudes
+                            },
+                            {
+                                path: AppRoutingPaths.TUTORES_EVALUACIONES,
+                                Component: Component.TutoresEvaluaciones
                             }
                         ]
                     }

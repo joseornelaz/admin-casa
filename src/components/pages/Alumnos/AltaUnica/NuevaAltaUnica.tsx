@@ -454,7 +454,7 @@ export const NuevaAltaUnica: React.FC = () => {
                 fontSize: "0.85rem",
                 px: 2.5,
                 py: 0.9,
-                "&:hover": { backgroundColor: "#F9FAFB", borderColor: "#9CA3AF" },
+                "&:hover": { backgroundColor: "background.default", borderColor: "#9CA3AF" },
               }}
             >
               Anterior

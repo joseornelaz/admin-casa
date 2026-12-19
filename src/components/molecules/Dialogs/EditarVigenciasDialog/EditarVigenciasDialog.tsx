@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
+  Autocomplete,
   Box,
   DialogContent,
+  Divider,
   FormControl,
   FormHelperText,
   InputLabel,
@@ -11,8 +13,7 @@ import {
   Typography,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
-import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
-import CachedOutlinedIcon from "@mui/icons-material/CachedOutlined";
+import CalendarTodayOutlinedIcon from "@mui/icons-material/CalendarTodayOutlined";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
@@ -41,11 +42,28 @@ export type EditarVigenciasDialogProps = {
   isOpen?: boolean;
   close: (isSaved: boolean) => void;
   idVigencia?: number;
+  materias?: { id_curso: number; titulo: string }[];
 };
 
 type MateriaOption = {
   id: number;
   nombre: string;
+};
+
+const labelSx = {
+  fontSize: "0.84rem",
+  fontWeight: 500,
+  color: "#4B5563",
+  mb: 0.75,
+  display: "block",
+};
+
+const inputSx = {
+  "& .MuiOutlinedInput-root": {
+    borderRadius: "10px",
+    backgroundColor: "#FFFFFF",
+    fontSize: "0.9rem",
+  },
 };
 
 const tipoVigenciaOptions = [
@@ -62,12 +80,14 @@ const defaultValues: VigenciaFormData = {
   fechaInicio: "",
   fechaFin: "",
   fechaProrroga: "",
+  fechaLimiteCarga: "",
 };
 
 export const EditarVigenciasDialog: React.FC<EditarVigenciasDialogProps> = ({
   isOpen,
   close,
   idVigencia,
+  materias,
 }) => {
   const { showNotification } = useNotification();
   const [open, setOpen] = useState(false);
@@ -123,6 +143,7 @@ export const EditarVigenciasDialog: React.FC<EditarVigenciasDialogProps> = ({
         fechaInicio: vigenciaData.fechaInicio ?? "",
         fechaFin: vigenciaData.fechaFin ?? "",
         fechaProrroga: vigenciaData.fechaProrroga ?? "",
+        fechaLimiteCarga: "",
       });
     }
   }, [vigenciaData, isSuccess, reset, open]);
@@ -170,10 +191,6 @@ export const EditarVigenciasDialog: React.FC<EditarVigenciasDialogProps> = ({
     });
   };
 
-  const handleImportExcel = () => {
-    showNotification("Carga desde archivo Excel seleccionada", "info");
-  };
-
   return (
     <Dialog
       isOpen={open}
@@ -199,12 +216,12 @@ export const EditarVigenciasDialog: React.FC<EditarVigenciasDialogProps> = ({
               display: "flex",
               alignItems: "center",
               gap: 1.25,
-              mb: 2.5,
+              mb: 3,
             }}
           >
-            <CalendarMonthOutlinedIcon
+            <CalendarTodayOutlinedIcon
               sx={{
-                fontSize: 24,
+                fontSize: 22,
                 color: "#2563EB",
               }}
             />
@@ -213,7 +230,7 @@ export const EditarVigenciasDialog: React.FC<EditarVigenciasDialogProps> = ({
               sx={{
                 fontWeight: 700,
                 color: "#111827",
-                fontSize: "1.25rem",
+                fontSize: "1.2rem",
                 letterSpacing: "-0.2px",
               }}
             >
@@ -225,34 +242,46 @@ export const EditarVigenciasDialog: React.FC<EditarVigenciasDialogProps> = ({
           <Box
             component="form"
             onSubmit={handleSubmit(onSubmit)}
-            sx={{ display: "flex", flexDirection: "column", gap: 2 }}
+            sx={{ display: "flex", flexDirection: "column", gap: 2.25 }}
           >
             {/* Materia */}
-            <Controller
-              name="idMateria"
-              control={control}
-              render={({ field }) => (
-                <FormControl fullWidth error={!!errors.idMateria}>
-                  <InputLabel id="materia-select-label">Materia</InputLabel>
-                  <Select
-                    {...field}
-                    labelId="materia-select-label"
-                    label="Materia"
-                    disabled={isLoadingMaterias}
-                    sx={{ borderRadius: "8px" }}
-                  >
-                    {materiasOptions.map((item) => (
-                      <MenuItem key={item.id} value={item.id}>
-                        {item.nombre}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                  {errors.idMateria && (
-                    <FormHelperText>{errors.idMateria.message}</FormHelperText>
-                  )}
-                </FormControl>
-              )}
-            />
+            <Box>
+                      <Typography component="label" sx={labelSx}>
+                        Materia
+                      </Typography>
+                      <Controller
+                        name="idMateria"
+                        control={control}
+                        render={({ field }) => {
+                          const selectedOption =
+                            (materias ?? []).find((item) => item.id_curso === field.value) || null;
+            
+                          return (
+                            <Autocomplete
+                              options={(materias ?? []).filter((m) => m.id_curso !== 0)}
+                              loading={isLoadingMaterias}
+                              getOptionLabel={(option) => option.titulo}
+                              isOptionEqualToValue={(option, value) =>
+                                option.id_curso === value.id_curso
+                              }
+                              value={selectedOption && selectedOption.id_curso !== 0 ? selectedOption : null}
+                              onChange={(_, newValue) => {
+                                field.onChange(newValue ? newValue.id_curso : 0);
+                              }}
+                              renderInput={(params) => (
+                                <TextField
+                                  {...params}
+                                  placeholder="Seleccionar materia..."
+                                  error={!!errors.idMateria}
+                                  helperText={errors.idMateria?.message}
+                                  sx={inputSx}
+                                />
+                              )}
+                            />
+                          );
+                        }}
+                      />
+                    </Box>
 
             {/* Nombre de la Vigencia */}
             <Controller
@@ -268,8 +297,9 @@ export const EditarVigenciasDialog: React.FC<EditarVigenciasDialogProps> = ({
                   error={!!errors.nombre}
                   helperText={errors.nombre?.message}
                   slotProps={{
+                    inputLabel: { shrink: true },
                     input: {
-                      sx: { borderRadius: "8px" },
+                      sx: { borderRadius: "10px" },
                     },
                   }}
                 />
@@ -282,14 +312,15 @@ export const EditarVigenciasDialog: React.FC<EditarVigenciasDialogProps> = ({
               control={control}
               render={({ field }) => (
                 <FormControl fullWidth error={!!errors.tipoVigencia}>
-                  <InputLabel id="tipo-vigencia-select-label">
-                    Tipo de Vigencia
+                  <InputLabel id="tipo-vigencia-select-label" shrink>
+                    Tipo de vigencia
                   </InputLabel>
                   <Select
                     {...field}
                     labelId="tipo-vigencia-select-label"
-                    label="Tipo de Vigencia"
-                    sx={{ borderRadius: "8px" }}
+                    label="Tipo de vigencia"
+                    notched
+                    sx={{ borderRadius: "10px" }}
                   >
                     {tipoVigenciaOptions.map((item) => (
                       <MenuItem key={item.id} value={item.id}>
@@ -322,6 +353,7 @@ export const EditarVigenciasDialog: React.FC<EditarVigenciasDialogProps> = ({
                   <DatePicker
                     {...fieldProps}
                     label="Fecha de inicio"
+                    format="DD/MM/YYYY"
                     value={value ? dayjs(value) : null}
                     onChange={(date) => {
                       const dayjsDate = date as dayjs.Dayjs | null;
@@ -336,9 +368,7 @@ export const EditarVigenciasDialog: React.FC<EditarVigenciasDialogProps> = ({
                         fullWidth: true,
                         error: !!errors.fechaInicio,
                         helperText: errors.fechaInicio?.message,
-                        InputProps: {
-                          sx: { borderRadius: "8px" },
-                        },
+                        InputLabelProps: { shrink: true },
                       },
                     }}
                   />
@@ -353,6 +383,7 @@ export const EditarVigenciasDialog: React.FC<EditarVigenciasDialogProps> = ({
                   <DatePicker
                     {...fieldProps}
                     label="Fecha de fin"
+                    format="DD/MM/YYYY"
                     value={value ? dayjs(value) : null}
                     onChange={(date) => {
                       const dayjsDate = date as dayjs.Dayjs | null;
@@ -367,9 +398,7 @@ export const EditarVigenciasDialog: React.FC<EditarVigenciasDialogProps> = ({
                         fullWidth: true,
                         error: !!errors.fechaFin,
                         helperText: errors.fechaFin?.message,
-                        InputProps: {
-                          sx: { borderRadius: "8px" },
-                        },
+                        InputLabelProps: { shrink: true },
                       },
                     }}
                   />
@@ -385,6 +414,7 @@ export const EditarVigenciasDialog: React.FC<EditarVigenciasDialogProps> = ({
                 <DatePicker
                   {...fieldProps}
                   label="Fecha de prórroga"
+                  format="DD/MM/YYYY"
                   value={value ? dayjs(value) : null}
                   onChange={(date) => {
                     const dayjsDate = date as dayjs.Dayjs | null;
@@ -399,8 +429,46 @@ export const EditarVigenciasDialog: React.FC<EditarVigenciasDialogProps> = ({
                       fullWidth: true,
                       error: !!errors.fechaProrroga,
                       helperText: errors.fechaProrroga?.message,
-                      InputProps: {
-                        sx: { borderRadius: "8px" },
+                      InputLabelProps: { shrink: true },
+                    },
+                  }}
+                />
+              )}
+            />
+
+            {/* Fecha límite de carga */}
+            <Controller
+              name="fechaLimiteCarga"
+              control={control}
+              render={({ field: { onChange, value, ...fieldProps } }) => (
+                <DatePicker
+                  {...fieldProps}
+                  label="Fecha límite de carga"
+                  format="DD/MM/YYYY"
+                  value={value ? dayjs(value) : null}
+                  onChange={(date) => {
+                    const dayjsDate = date as dayjs.Dayjs | null;
+                    onChange(
+                      dayjsDate && dayjsDate.isValid()
+                        ? dayjsDate.format("YYYY-MM-DD")
+                        : ""
+                    );
+                  }}
+                  slotProps={{
+                    textField: {
+                      fullWidth: true,
+                      error: !!errors.fechaLimiteCarga,
+                      helperText:
+                        errors.fechaLimiteCarga?.message ||
+                        "Después de la fecha límite el alumno ya no puede cargar la materia.",
+                      InputLabelProps: { shrink: true },
+                      FormHelperTextProps: {
+                        sx: {
+                          mx: 0,
+                          mt: 0.6,
+                          fontSize: "0.75rem",
+                          color: errors.fechaLimiteCarga ? "#EF4444" : "#6B7280",
+                        },
                       },
                     },
                   }}
@@ -408,72 +476,7 @@ export const EditarVigenciasDialog: React.FC<EditarVigenciasDialogProps> = ({
               )}
             />
 
-            {/* Separador con círculo en el centro */}
-            <Box
-              sx={{
-                display: "flex",
-                alignItems: "center",
-                my: 1.5,
-              }}
-            >
-              <Box sx={{ flex: 1, height: "1px", backgroundColor: "#E5E7EB" }} />
-              <Box
-                sx={{
-                  width: 8,
-                  height: 8,
-                  borderRadius: "50%",
-                  border: "1.5px solid #9CA3AF",
-                  backgroundColor: "#FFFFFF",
-                  mx: 1.5,
-                }}
-              />
-              <Box sx={{ flex: 1, height: "1px", backgroundColor: "#E5E7EB" }} />
-            </Box>
-
-            {/* Banner: Importar desde Excel */}
-            <Box
-              onClick={handleImportExcel}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  handleImportExcel();
-                }
-              }}
-              sx={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: 1.25,
-                py: 1.3,
-                px: 2,
-                borderRadius: "10px",
-                border: "1.5px dashed #E5E7EB",
-                backgroundColor: "#FAFDFB",
-                cursor: "pointer",
-                transition: "all 0.2s ease-in-out",
-                "&:hover": {
-                  backgroundColor: "#F0FDF4",
-                  borderColor: "#86EFAC",
-                },
-                "&:focus-visible": {
-                  outline: "2px solid #22C55E",
-                  outlineOffset: "2px",
-                },
-              }}
-            >
-              <CachedOutlinedIcon sx={{ fontSize: 20, color: "#16A34A" }} />
-              <Typography
-                sx={{
-                  color: "#4B5563",
-                  fontWeight: 500,
-                  fontSize: "0.9rem",
-                }}
-              >
-                Importar desde Excel
-              </Typography>
-            </Box>
+            <Divider sx={{ borderColor: "#F3F4F6", my: 0.5 }} />
 
             {/* Botones de acción inferiores */}
             <Box
@@ -481,22 +484,21 @@ export const EditarVigenciasDialog: React.FC<EditarVigenciasDialogProps> = ({
                 display: "flex",
                 gap: 1.5,
                 justifyContent: "flex-end",
-                mt: 1.5,
               }}
             >
               <Button
                 variant="outlined"
                 onClick={handleClose}
                 disabled={loading}
-                icon={<CloseIcon sx={{ fontSize: 16, color: "#374151" }} />}
+                icon={<CloseIcon sx={{ fontSize: 16, color: "#4B5563" }} />}
                 iconPosition="start"
                 sxProps={{
-                  borderRadius: "8px",
+                  borderRadius: "10px",
                   borderColor: "#E5E7EB",
-                  color: "#374151",
+                  color: "#4B5563",
                   textTransform: "none",
-                  fontWeight: 600,
-                  fontSize: "0.9rem",
+                  fontWeight: 500,
+                  fontSize: "0.88rem",
                   px: 2.5,
                   "&:hover": {
                     borderColor: "#D1D5DB",
@@ -512,15 +514,15 @@ export const EditarVigenciasDialog: React.FC<EditarVigenciasDialogProps> = ({
                 disabled={loading}
                 isLoading={loading}
                 sxProps={{
-                  borderRadius: "8px",
-                  backgroundColor: "#18181B",
+                  borderRadius: "10px",
+                  backgroundColor: "#111827",
                   color: "#FFFFFF",
                   textTransform: "none",
                   fontWeight: 600,
-                  fontSize: "0.9rem",
+                  fontSize: "0.88rem",
                   px: 3,
                   "&:hover": {
-                    backgroundColor: "#27272A",
+                    backgroundColor: "#1F2937",
                   },
                 }}
               >

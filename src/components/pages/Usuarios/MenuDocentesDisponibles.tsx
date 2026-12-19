@@ -93,7 +93,7 @@ export const MenuDocentesDisponibles: React.FC<MenuDocentesDisponiblesProps> = m
             py: 0.9,
             px: 1.2,
             "&:hover": {
-              backgroundColor: "#F9FAFB",
+              backgroundColor: "background.default",
               color: "#111827",
             },
           }}

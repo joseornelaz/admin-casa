@@ -137,7 +137,7 @@ export const DuplicarCursoDialog: React.FC<DuplicarCursoDialogProps> = ({
               cursor: "pointer",
               transition: "all 0.15s ease",
               "&:hover": {
-                backgroundColor: "#F9FAFB",
+                backgroundColor: "background.default",
                 borderColor: "#D1D5DB",
                 boxShadow: "0px 2px 8px rgba(0,0,0,0.04)",
               },
@@ -173,7 +173,7 @@ export const DuplicarCursoDialog: React.FC<DuplicarCursoDialogProps> = ({
               cursor: "pointer",
               transition: "all 0.15s ease",
               "&:hover": {
-                backgroundColor: "#F9FAFB",
+                backgroundColor: "background.default",
                 borderColor: "#D1D5DB",
                 boxShadow: "0px 2px 8px rgba(0,0,0,0.04)",
               },
@@ -210,7 +210,7 @@ export const DuplicarCursoDialog: React.FC<DuplicarCursoDialogProps> = ({
                 px: 2.5,
                 py: 0.8,
                 fontSize: "0.85rem",
-                "&:hover": { backgroundColor: "#F9FAFB" },
+                "&:hover": { backgroundColor: "background.default" },
               }}
             >
               Cancelar
@@ -289,7 +289,7 @@ export const DuplicarCursoDialog: React.FC<DuplicarCursoDialogProps> = ({
                 px: 2.2,
                 py: 0.8,
                 fontSize: "0.85rem",
-                "&:hover": { backgroundColor: "#F9FAFB" },
+                "&:hover": { backgroundColor: "background.default" },
               }}
             >
               Atrás
@@ -334,7 +334,7 @@ export const DuplicarCursoDialog: React.FC<DuplicarCursoDialogProps> = ({
           <Box
             sx={{
               border: "1px solid #E5E7EB",
-              backgroundColor: "#F9FAFB",
+              backgroundColor: "background.default",
               borderRadius: "12px",
               p: 2,
               display: "flex",
@@ -405,7 +405,7 @@ export const DuplicarCursoDialog: React.FC<DuplicarCursoDialogProps> = ({
                 px: 2.5,
                 py: 0.8,
                 fontSize: "0.85rem",
-                "&:hover": { backgroundColor: "#F9FAFB" },
+                "&:hover": { backgroundColor: "background.default" },
               }}
             >
               Atrás

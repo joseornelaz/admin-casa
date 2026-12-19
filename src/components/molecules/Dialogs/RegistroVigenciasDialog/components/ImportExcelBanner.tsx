@@ -30,31 +30,19 @@ export const ImportExcelBanner: React.FC<ImportExcelBannerProps> = ({
     setLoading(true);
     try {
       const rows: Row[] = await readSheet(file);
-      
-      if (rows.length === 0) {
-        return;
-      }
+      if (rows.length === 0) return;
 
-      // 1. La primera fila contiene los nombres de las columnas
       const headers = rows[0];
-
-      // 2. Las filas restantes contienen los datos
       const dataRows = rows.slice(1);
-
-      // 3. Transformar cada fila en un objeto clave-valor usando las cabeceras
       const formattedData = dataRows.map((row) => {
         const obj: Record<string, any> = {};
         headers.forEach((header, index) => {
-          // Aseguramos que la cabecera sea un string válido como clave
           const columnName = String(header ?? `col_${index}`);
           obj[columnName] = row[index];
         });
         return obj;
       });
 
-      // console.log("Datos importados desde Excel:", formattedData);
-
-      // Devolvemos el array ya transformado con los nombres de las columnas
       onDataLoaded(formattedData);
     } catch (err) {
       const error = err instanceof Error ? err : new Error("Error al leer el archivo Excel");
@@ -71,7 +59,6 @@ export const ImportExcelBanner: React.FC<ImportExcelBannerProps> = ({
     }
   };
 
-  // Manejadores de Drag & Drop opcionales para el banner
   const handleDragOver = (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     e.stopPropagation();
@@ -88,7 +75,6 @@ export const ImportExcelBanner: React.FC<ImportExcelBannerProps> = ({
     e.preventDefault();
     e.stopPropagation();
     setIsDragging(false);
-
     const file = e.dataTransfer.files?.[0];
     if (file) {
       processFile(file);
@@ -101,70 +87,82 @@ export const ImportExcelBanner: React.FC<ImportExcelBannerProps> = ({
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
       sx={{
-        position: "relative", // Vital para que el input file se posicione encima
         display: "flex",
         alignItems: "center",
-        justifyContent: "center",
-        gap: 1.25,
-        py: 1.4,
+        justifyContent: "space-between",
+        gap: 2,
+        py: 1.5,
         px: 2,
         mb: 2.5,
-        borderRadius: "10px",
-        border: `1.5px dashed ${isDragging ? "#16A34A" : "#86EFAC"}`,
-        backgroundColor: isDragging || loading ? "#F0FDF4" : "#FAFDFB",
-        cursor: "pointer",
+        borderRadius: "12px",
+        backgroundColor: isDragging ? "#F3F4F6" : "#F8F7F4",
+        border: isDragging ? "1px dashed #9CA3AF" : "1px solid transparent",
         transition: "all 0.2s ease-in-out",
-        "&:hover": {
-          backgroundColor: "#F0FDF4",
-          borderColor: "#22C55E",
-          boxShadow: "0 2px 6px rgba(34, 197, 94, 0.08)",
-        },
-        "&:focus-within": {
-          outline: "2px solid #22C55E",
-          outlineOffset: "2px",
-        },
       }}
     >
-      {/* Input de archivo invisible que cubre todo el banner para hacer clic o soltar */}
-      <input
-        type="file"
-        accept=".xlsx"
-        onChange={handleInputChange}
-        disabled={loading}
-        aria-label="Subir archivo Excel"
-        style={{
-          position: "absolute",
-          top: 0,
-          left: 0,
-          width: "100%",
-          height: "100%",
-          opacity: 0,
-          cursor: "pointer",
-        }}
-      />
-
-      <CachedOutlinedIcon
-        sx={{
-          fontSize: 20,
-          color: "#16A34A",
-          animation: loading ? "spin 1s linear infinite" : "none",
-          "@keyframes spin": {
-            "0%": { transform: "rotate(0deg)" },
-            "100%": { transform: "rotate(360deg)" },
-          },
-        }}
-      />
       <Typography
         sx={{
-          color: "#16A34A",
-          fontWeight: 600,
-          fontSize: "0.9rem",
-          letterSpacing: "0.2px",
-          userSelect: "none",
+          fontSize: "0.84rem",
+          color: "#4B5563",
+          lineHeight: 1.4,
         }}
       >
-        {loading ? "Procesando archivo..." : label}
+        ¿Ya la tienes en Excel? Carga esta vigencia desde un archivo.
       </Typography>
+
+      <Box
+        component="label"
+        sx={{
+          position: "relative",
+          display: "inline-flex",
+          alignItems: "center",
+          gap: 0.75,
+          px: 1.75,
+          py: 0.85,
+          borderRadius: "8px",
+          backgroundColor: "#FFFFFF",
+          border: "1px solid #E5E7EB",
+          cursor: loading ? "wait" : "pointer",
+          flexShrink: 0,
+          transition: "all 0.15s ease",
+          "&:hover": {
+            backgroundColor: "background.default",
+            borderColor: "#D1D5DB",
+          },
+        }}
+      >
+        <input
+          type="file"
+          accept=".xlsx"
+          onChange={handleInputChange}
+          disabled={loading}
+          aria-label="Subir archivo Excel"
+          style={{ display: "none" }}
+        />
+
+        <CachedOutlinedIcon
+          sx={{
+            fontSize: 16,
+            color: "#4B5563",
+            animation: loading ? "spin 1s linear infinite" : "none",
+            "@keyframes spin": {
+              "0%": { transform: "rotate(0deg)" },
+              "100%": { transform: "rotate(360deg)" },
+            },
+          }}
+        />
+        <Typography
+          sx={{
+            color: "#111827",
+            fontWeight: 500,
+            fontSize: "0.82rem",
+            whiteSpace: "nowrap",
+            userSelect: "none",
+          }}
+        >
+          {loading ? "Procesando..." : label}
+        </Typography>
+      </Box>
     </Box>
   );
 };

@@ -89,7 +89,7 @@ export const Search: React.FC<SearchProps> = ({onSearch, placeholder, showFilter
                     },
                 }}
         />
-        <Button onClick={handleSearch} icon={<SearchIcon />} iconPosition='start'>Buscar</Button>
+        <Button onClick={handleSearch} icon={<SearchIcon />} iconPosition='start' sxProps={{height: '40px'}}>Buscar</Button>
         {
           showFilters && (
             <Button variant='outlined' onClick={handleSearch} icon={<TuneIcon />} iconPosition="start">Filtros</Button>

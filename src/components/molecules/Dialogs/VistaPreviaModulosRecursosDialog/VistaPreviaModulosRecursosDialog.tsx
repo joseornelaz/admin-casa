@@ -13,6 +13,7 @@ import {
   Breadcrumbs,
   Link,
   Divider,
+  Button,
 } from '@mui/material';
 import {
   VisibilityOutlined as EyeIcon,
@@ -23,6 +24,8 @@ import {
   QuizOutlined as EvaluationIcon,
   LockOpenOutlined as UnlockIcon,
   NavigateNext as NavigateNextIcon,
+  OpenInNew as OpenInNewIcon,
+  CalendarTodayOutlined as CalendarIcon,
 } from '@mui/icons-material';
 import type { Curso, ModulosResponse, RecursosPorModulo, RecursosResponse } from '../../../../types/Cursos.interface';
 
@@ -32,8 +35,9 @@ interface VistaPreviaModulosRecursosDialogProps {
   cursoData: Curso;
   modulosData?: ModulosResponse[];
   recursosData?: RecursosPorModulo;
-  type?: 'curso' | 'modulo';
+  type?: 'curso' | 'modulo' | 'recurso';
   initialModuleId?: number | null;
+  initialResource?: RecursosResponse | null;
   isLoading?: boolean;
 }
 
@@ -96,27 +100,36 @@ export const VistaPreviaModulosRecursosDialog: React.FC<VistaPreviaModulosRecurs
   recursosData = {},
   type = 'curso',
   initialModuleId = null,
+  initialResource = null,
   isLoading = false,
 }) => {
-  // Si el tipo es 'modulo' y no se pasa ID, por defecto seleccionamos el primer módulo disponible
+  // Si el tipo es 'modulo' o 'recurso' y no se pasa ID, por defecto seleccionamos el primer módulo disponible
   const defaultModuleId = useMemo(() => {
-    if (type === 'modulo') {
+    if (type === 'modulo' || type === 'recurso') {
       return initialModuleId ?? (modulosData.length > 0 ? modulosData[0].id_modulo : null);
     }
     return null; // En modo 'curso' inicia en la lista de módulos general
   }, [type, initialModuleId, modulosData]);
 
   const [selectedModuleId, setSelectedModuleId] = useState<number | null>(defaultModuleId);
+  const [selectedResource, setSelectedResource] = useState<RecursosResponse | null>(
+    type === 'recurso' ? initialResource : null
+  );
 
   useEffect(() => {
     if (open) {
-      if (type === 'modulo') {
+      if (type === 'recurso') {
         setSelectedModuleId(initialModuleId ?? (modulosData.length > 0 ? modulosData[0].id_modulo : null));
+        setSelectedResource(initialResource ?? null);
+      } else if (type === 'modulo') {
+        setSelectedModuleId(initialModuleId ?? (modulosData.length > 0 ? modulosData[0].id_modulo : null));
+        setSelectedResource(null);
       } else {
         setSelectedModuleId(null); // Modo curso inicia sin módulo seleccionado
+        setSelectedResource(null);
       }
     }
-  }, [open, type, initialModuleId, modulosData]);
+  }, [open, type, initialModuleId, initialResource, modulosData]);
 
   // Módulo activo seleccionado actualmente
   const activeModule = useMemo(() => {
@@ -124,8 +137,9 @@ export const VistaPreviaModulosRecursosDialog: React.FC<VistaPreviaModulosRecurs
     return modulosData.find((m) => m.id_modulo === selectedModuleId);
   }, [modulosData, selectedModuleId]);
 
+  const isResourceView = Boolean(selectedResource);
   // Si estamos en modo 'modulo' forzamos la vista de recursos si hay un módulo activo
-  const isModuleView = type === 'modulo' ? true : Boolean(activeModule);
+  const isModuleView = !isResourceView && (type === 'modulo' ? true : Boolean(activeModule));
 
   // Obtener todos los recursos aplanados del módulo seleccionado
   const activeModuleResources = useMemo(() => {
@@ -135,9 +149,21 @@ export const VistaPreviaModulosRecursosDialog: React.FC<VistaPreviaModulosRecurs
   }, [recursosData, selectedModuleId, modulosData, type]);
 
   // Datos dinámicos para la cabecera
-  const headerSubtitle = isModuleView && activeModule ? activeModule.titulo : cursoData.titulo;
-  const kpiLabel = isModuleView ? 'MÓDULO' : `CURSO · ${modulosData.length} MÓDULOS`;
-  const mainTitle = isModuleView && activeModule ? activeModule.titulo : cursoData.titulo;
+  const headerSubtitle = isResourceView && selectedResource
+    ? selectedResource.titulo
+    : isModuleView && activeModule
+      ? activeModule.titulo
+      : cursoData.titulo;
+  const kpiLabel = isResourceView && selectedResource
+    ? (selectedResource.tipo_recurso_nombre || 'RECURSO').toUpperCase()
+    : isModuleView
+      ? 'MÓDULO'
+      : `CURSO · ${modulosData.length} MÓDULOS`;
+  const mainTitle = isResourceView && selectedResource
+    ? selectedResource.titulo
+    : isModuleView && activeModule
+      ? activeModule.titulo
+      : cursoData.titulo;
   
   const initials = useMemo(() => {
     if (!cursoData.titulo) return 'AG';
@@ -255,7 +281,7 @@ export const VistaPreviaModulosRecursosDialog: React.FC<VistaPreviaModulosRecurs
                 separator={<NavigateNextIcon fontSize="small" sx={{ color: '#94a3b8' }} />}
                 sx={{ fontSize: '0.8rem', color: '#64748b' }}
               >
-                {type === 'curso' && !selectedModuleId ? (
+                {type === 'curso' && !selectedModuleId && !selectedResource ? (
                   [
                     <Typography key="my-courses" variant="caption" color="text.secondary">
                       Mis cursos
@@ -273,7 +299,10 @@ export const VistaPreviaModulosRecursosDialog: React.FC<VistaPreviaModulosRecurs
                         variant="caption"
                         underline="hover"
                         color="text.secondary"
-                        onClick={() => setSelectedModuleId(null)}
+                        onClick={() => {
+                          setSelectedModuleId(null);
+                          setSelectedResource(null);
+                        }}
                         sx={{ cursor: 'pointer', fontWeight: 500 }}
                       >
                         {cursoData.titulo}
@@ -283,9 +312,30 @@ export const VistaPreviaModulosRecursosDialog: React.FC<VistaPreviaModulosRecurs
                         {cursoData.titulo}
                       </Typography>
                     ),
-                    <Typography key="module-name" variant="caption" color="text.secondary">
-                      {activeModule?.titulo || 'Módulo'}
-                    </Typography>,
+                    selectedResource ? (
+                      <Link
+                        key="back-to-module"
+                        component="button"
+                        variant="caption"
+                        underline="hover"
+                        color="text.secondary"
+                        onClick={() => setSelectedResource(null)}
+                        sx={{ cursor: 'pointer', fontWeight: 500 }}
+                      >
+                        {activeModule?.titulo || 'Módulo'}
+                      </Link>
+                    ) : (
+                      <Typography key="module-name" variant="caption" color="text.secondary">
+                        {activeModule?.titulo || 'Módulo'}
+                      </Typography>
+                    ),
+                    ...(selectedResource
+                      ? [
+                          <Typography key="resource-name" variant="caption" color="text.secondary">
+                            {selectedResource.titulo}
+                          </Typography>,
+                        ]
+                      : []),
                   ]
                 )}
               </Breadcrumbs>
@@ -376,6 +426,183 @@ export const VistaPreviaModulosRecursosDialog: React.FC<VistaPreviaModulosRecurs
                   Cargando módulos y recursos...
                 </Typography>
               </Box>
+            ) : isResourceView && selectedResource ? (
+              /* VISTA RECURSO INDIVIDUAL */
+              (() => {
+                const config = getResourceConfig(selectedResource.tipo_recurso_nombre);
+                const IconComponent = config.Icon;
+                const hasContent = Boolean(
+                  selectedResource.instrucciones ||
+                  selectedResource.descripcion_html ||
+                  selectedResource.url
+                );
+
+                return (
+                  <Box>
+                    <Box
+                      sx={{
+                        px: 3,
+                        py: 2,
+                        bgcolor: '#f8fafc',
+                        borderBottom: '1px solid #e2e8f0',
+                        display: 'flex',
+                        flexWrap: 'wrap',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: 2,
+                      }}
+                    >
+                      <Stack direction="row" spacing={1.5} alignItems="center">
+                        <Box
+                          sx={{
+                            width: 36,
+                            height: 36,
+                            borderRadius: 2,
+                            bgcolor: config.bgColor,
+                            color: config.color,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            flexShrink: 0,
+                          }}
+                        >
+                          <IconComponent fontSize="small" />
+                        </Box>
+                        <Box>
+                          <Typography variant="body2" sx={{ fontWeight: 600, color: '#0f172a' }}>
+                            {config.label}
+                          </Typography>
+                          {(selectedResource.tipo_material || selectedResource.tipo_examen) && (
+                            <Typography variant="caption" sx={{ color: '#64748b' }}>
+                              {[selectedResource.tipo_material, selectedResource.tipo_examen]
+                                .filter(Boolean)
+                                .join(' · ')}
+                            </Typography>
+                          )}
+                        </Box>
+                      </Stack>
+
+                      <Stack direction="row" spacing={1.5} alignItems="center" flexWrap="wrap">
+                        {selectedResource.fecha_entrega && (
+                          <Stack direction="row" spacing={0.5} alignItems="center">
+                            <CalendarIcon sx={{ fontSize: 15, color: '#64748b' }} />
+                            <Typography variant="caption" sx={{ color: '#64748b' }}>
+                              Entrega: {selectedResource.fecha_entrega}
+                            </Typography>
+                          </Stack>
+                        )}
+                        {selectedResource.obligatorio === 1 && (
+                          <Chip
+                            label="Obligatorio"
+                            size="small"
+                            sx={{
+                              height: 22,
+                              fontSize: '0.72rem',
+                              fontWeight: 600,
+                              bgcolor: '#eff6ff',
+                              color: '#2563eb',
+                              border: '1px solid #bfdbfe',
+                            }}
+                          />
+                        )}
+                        <StatusBadge activo={selectedResource.activo} />
+                      </Stack>
+                    </Box>
+
+                    <Box sx={{ p: 3, display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+                      {selectedResource.instrucciones && (
+                        <Box>
+                          <Typography
+                            variant="caption"
+                            sx={{
+                              fontWeight: 700,
+                              color: '#64748b',
+                              letterSpacing: '0.05em',
+                              display: 'block',
+                              mb: 0.75,
+                            }}
+                          >
+                            INSTRUCCIONES
+                          </Typography>
+                          <Typography
+                            variant="body2"
+                            sx={{ color: '#334155', whiteSpace: 'pre-line', lineHeight: 1.6 }}
+                          >
+                            {selectedResource.instrucciones}
+                          </Typography>
+                        </Box>
+                      )}
+
+                      {selectedResource.descripcion_html && (
+                        <Box>
+                          <Typography
+                            variant="caption"
+                            sx={{
+                              fontWeight: 700,
+                              color: '#64748b',
+                              letterSpacing: '0.05em',
+                              display: 'block',
+                              mb: 0.75,
+                            }}
+                          >
+                            CONTENIDO
+                          </Typography>
+                          <Box
+                            sx={{
+                              color: '#334155',
+                              fontSize: '0.875rem',
+                              lineHeight: 1.6,
+                              '& p': { mt: 0, mb: 1 },
+                              '& img': { maxWidth: '100%', borderRadius: 1 },
+                            }}
+                            dangerouslySetInnerHTML={{ __html: selectedResource.descripcion_html }}
+                          />
+                        </Box>
+                      )}
+
+                      {selectedResource.url && (
+                        <Box>
+                          <Typography
+                            variant="caption"
+                            sx={{
+                              fontWeight: 700,
+                              color: '#64748b',
+                              letterSpacing: '0.05em',
+                              display: 'block',
+                              mb: 0.75,
+                            }}
+                          >
+                            ENLACE DEL RECURSO
+                          </Typography>
+                          <Button
+                            variant="outlined"
+                            size="small"
+                            component="a"
+                            href={selectedResource.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            endIcon={<OpenInNewIcon sx={{ fontSize: 15 }} />}
+                            sx={{
+                              textTransform: 'none',
+                              borderRadius: 2,
+                              borderColor: '#cbd5e1',
+                              color: '#0f172a',
+                            }}
+                          >
+                            Abrir recurso
+                          </Button>
+                        </Box>
+                      )}
+
+                      {!hasContent && (
+                        <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center', py: 2 }}>
+                          Este recurso no tiene contenido o descripción adicional para mostrar en la vista previa.
+                        </Typography>
+                      )}
+                    </Box>
+                  </Box>
+                );
+              })()
             ) : type === 'curso' && !selectedModuleId ? (
               /* VISTA CURSO: LISTA DE MÓDULOS */
               modulosData.length === 0 ? (
@@ -457,6 +684,7 @@ export const VistaPreviaModulosRecursosDialog: React.FC<VistaPreviaModulosRecurs
                     <React.Fragment key={res.id_recurso}>
                       {idx > 0 && <Divider sx={{ borderColor: '#f1f5f9', mt: 0, mb: 0 }} />}
                       <Box
+                        onClick={() => setSelectedResource(res)}
                         sx={{
                           px: 2.5,
                           py: 1.75,
@@ -464,6 +692,7 @@ export const VistaPreviaModulosRecursosDialog: React.FC<VistaPreviaModulosRecurs
                           alignItems: 'center',
                           justifyContent: 'space-between',
                           gap: 2,
+                          cursor: 'pointer',
                           opacity: isDraft ? 0.55 : 1,
                           transition: 'background-color 0.15s ease',
                           '&:hover': { bgcolor: isDraft ? 'transparent' : '#f8fafc' },

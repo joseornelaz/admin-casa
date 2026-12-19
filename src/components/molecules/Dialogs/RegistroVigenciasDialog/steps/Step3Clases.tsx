@@ -348,7 +348,7 @@ export const Step3Clases: React.FC<Step3ClasesProps> = ({
             px: 3,
             "&:hover": {
               borderColor: "#D1D5DB",
-              backgroundColor: "#F9FAFB",
+              backgroundColor: "background.default",
             },
           }}
         >

@@ -1,6 +1,5 @@
 import React from "react";
 import { Box, Typography } from "@mui/material";
-import CheckIcon from "@mui/icons-material/Check";
 import type { StepItem } from "../types";
 
 export interface VigenciasStepperProps {
@@ -19,9 +18,11 @@ export const VigenciasStepper: React.FC<VigenciasStepperProps> = ({
       sx={{
         display: "flex",
         alignItems: "center",
-        justifyContent: "flex-start",
-        gap: 1.5,
-        mb: 2.5,
+        justifyContent: "space-between",
+        gap: 1,
+        py: 1.5,
+        px: { xs: 2, sm: 3.5 },
+        borderBottom: "1px solid #F3F4F6",
         userSelect: "none",
       }}
     >
@@ -41,20 +42,16 @@ export const VigenciasStepper: React.FC<VigenciasStepperProps> = ({
                 display: "flex",
                 alignItems: "center",
                 gap: 1,
-                backgroundColor: isActive
-                  ? "rgb(238, 242, 255)"
-                  : isCompleted
-                  ? "#F0FDF4"
-                  : "transparent",
-                color: isActive ? "#2563EB" : isCompleted ? "#16A34A" : "#6B7280",
-                borderRadius: "18px",
-                px: 1.5,
-                py: 0.5,
+                backgroundColor: isActive ? "#EEF2FF" : "transparent",
+                borderRadius: "10px",
+                px: isActive ? 1.5 : 0.75,
+                py: 0.65,
                 cursor: canClick ? "pointer" : "default",
                 transition: "all 0.2s ease-in-out",
+                flexShrink: 0,
                 "&:hover": canClick
                   ? {
-                      backgroundColor: "#DCFCE7",
+                      backgroundColor: "#F0FDF4",
                     }
                   : {},
               }}
@@ -68,7 +65,7 @@ export const VigenciasStepper: React.FC<VigenciasStepperProps> = ({
                     ? "#2563EB"
                     : isCompleted
                     ? "#DCFCE7"
-                    : "#E5E7EB",
+                    : "#F3F2EE",
                   color: isActive
                     ? "#FFFFFF"
                     : isCompleted
@@ -79,18 +76,17 @@ export const VigenciasStepper: React.FC<VigenciasStepperProps> = ({
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  border: isCompleted ? "1px solid #86EFAC" : "none",
                 }}
               >
-                {isCompleted ? <CheckIcon sx={{ fontSize: 13 }} /> : step.id}
+                {step.id}
               </Box>
 
               <Typography
                 variant="body2"
                 sx={{
-                  fontWeight: isActive || isCompleted ? 700 : 500,
-                  fontSize: "0.85rem",
-                  color: isActive ? "#2563EB" : isCompleted ? "#16A34A" : "#6B7280",
+                  fontWeight: isActive ? 700 : 500,
+                  fontSize: "0.84rem",
+                  color: isActive ? "#111827" : "#6B7280",
                 }}
               >
                 {step.label}
@@ -98,9 +94,14 @@ export const VigenciasStepper: React.FC<VigenciasStepperProps> = ({
             </Box>
 
             {!isLast && (
-              <Typography variant="body2" sx={{ color: "#D1D5DB", fontWeight: 400 }}>
-                —
-              </Typography>
+              <Box
+                sx={{
+                  flex: 1,
+                  height: "1px",
+                  backgroundColor: "#E5E7EB",
+                  minWidth: 16,
+                }}
+              />
             )}
           </React.Fragment>
         );

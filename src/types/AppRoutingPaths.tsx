@@ -7,6 +7,7 @@ export const AppRoutingPaths = {
     EVALUACIONES: "/academia/evaluaciones",
     FOROS: "/academia/foros",
     GRUPOS: "/academia/grupos",
+    EDITAR_GRUPO: "/academia/vigencia/grupo/:id",
     HISTORIAL_CAMBIOS: "/alumnos/historial-cambios",
     HOME: "/home",
     LOGIN: "/login",
@@ -18,9 +19,14 @@ export const AppRoutingPaths = {
     VIGENCIAS: "/academia/vigencias",
     PERIODOS: "/academia/periodos",
     CURSOS: "/academia/cursos",
+    EDITAR_CURSO: "/academia/cursos/:id",
+    EDITAR_MODULO: "/academia/cursos/modulo/:id",
+    EDITAR_CONTENIDO: "/academia/cursos/modulo/contenido/:id",
     REPORTES: "/academia/reportes",
     SELECCION_ESPACIO: "/seleccionar-espacio",
     ALTA_UNICA_NUEVA: "/alumnos/alta-unica/nueva",
     USUARIOS: "/usuarios",
+    SOLICITUDES: "/tutores/solicitudes",
+    TUTORES_EVALUACIONES: "/tutores/evaluaciones",
 };
 // export type AppRoutingPaths = typeof AppRoutingPaths;

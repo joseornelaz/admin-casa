@@ -54,7 +54,7 @@ export const Step3Inscripcion: React.FC<Step3Props> = ({
                 value={insRutaFormacion}
                 onChange={(e) => setInsRutaFormacion(e.target.value)}
                 sx={{
-                  backgroundColor: "#F9FAFB",
+                  backgroundColor: "background.default",
                   borderRadius: "8px",
                   fontSize: "0.875rem",
                   color: "#111827",
@@ -78,7 +78,7 @@ export const Step3Inscripcion: React.FC<Step3Props> = ({
                 value={insGeneracion}
                 onChange={(e) => setInsGeneracion(e.target.value)}
                 sx={{
-                  backgroundColor: "#F9FAFB",
+                  backgroundColor: "background.default",
                   borderRadius: "8px",
                   fontSize: "0.875rem",
                   color: "#111827",
@@ -102,7 +102,7 @@ export const Step3Inscripcion: React.FC<Step3Props> = ({
                 value={insPeriodo}
                 onChange={(e) => setInsPeriodo(e.target.value)}
                 sx={{
-                  backgroundColor: "#F9FAFB",
+                  backgroundColor: "background.default",
                   borderRadius: "8px",
                   fontSize: "0.875rem",
                   color: "#111827",

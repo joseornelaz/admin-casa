@@ -920,7 +920,7 @@ export const CursoDrawer: React.FC<CursoDrawerProps> = ({
                   textAlign: "center",
                   border: "1px dashed #D1D5DB",
                   borderRadius: "10px",
-                  backgroundColor: "#F9FAFB",
+                  backgroundColor: "background.default",
                 }}
               >
                 <Typography variant="body2" sx={{ color: "#9CA3AF", fontSize: "0.85rem" }}>
@@ -935,7 +935,7 @@ export const CursoDrawer: React.FC<CursoDrawerProps> = ({
                     key={mod.id}
                     sx={{
                       border: "1px solid #E5E7EB",
-                      backgroundColor: "#F9FAFB",
+                      backgroundColor: "background.default",
                       borderRadius: "10px",
                       py: 1,
                       px: 1.8,
@@ -1062,7 +1062,7 @@ export const CursoDrawer: React.FC<CursoDrawerProps> = ({
         {/* 11. TARJETA INFORMATIVA */}
         <Box
           sx={{
-            backgroundColor: "#F9FAFB",
+            backgroundColor: "background.default",
             border: "1px solid #F3F4F6",
             borderRadius: "10px",
             p: 1.8,
@@ -1105,7 +1105,7 @@ export const CursoDrawer: React.FC<CursoDrawerProps> = ({
               py: 0.9,
               fontSize: "0.85rem",
               "&:hover": {
-                backgroundColor: "#F9FAFB",
+                backgroundColor: "background.default",
                 borderColor: "#D1D5DB",
               },
             }}

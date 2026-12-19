@@ -441,7 +441,7 @@ export const ConfigurarPruebaCompetenciasDialog: React.FC<ConfigurarPruebaCompet
                   overflow: 'hidden',
                   '&:hover': {
                     borderColor: '#93C5FD',
-                    backgroundColor: modoContenido === 'archivo' ? '#EFF6FF' : '#F9FAFB',
+                    backgroundColor: modoContenido === 'archivo' ? '#EFF6FF' : '#F4F3F0',
                   },
                 }}
               >
@@ -589,7 +589,7 @@ export const ConfigurarPruebaCompetenciasDialog: React.FC<ConfigurarPruebaCompet
                   transition: 'all 0.2s ease',
                   '&:hover': {
                     borderColor: '#93C5FD',
-                    backgroundColor: modoContenido === 'texto' ? '#EFF6FF' : '#F9FAFB',
+                    backgroundColor: modoContenido === 'texto' ? '#EFF6FF' : '#F4F3F0',
                   },
                 }}
               >
@@ -633,7 +633,7 @@ export const ConfigurarPruebaCompetenciasDialog: React.FC<ConfigurarPruebaCompet
                   mt: 2,
                   p: 2,
                   borderRadius: '10px',
-                  backgroundColor: '#F9FAFB',
+                  backgroundColor: 'background.default',
                   border: '1px solid #E5E7EB',
                 }}
               >
@@ -865,7 +865,7 @@ export const ConfigurarPruebaCompetenciasDialog: React.FC<ConfigurarPruebaCompet
                 transition: 'all 0.2s ease',
                 '&:hover': {
                   borderColor: '#9CA3AF',
-                  backgroundColor: '#F9FAFB',
+                  backgroundColor: 'background.default',
                 },
               }}
             >
@@ -897,7 +897,7 @@ export const ConfigurarPruebaCompetenciasDialog: React.FC<ConfigurarPruebaCompet
               fontWeight: 500,
               '&:hover': {
                 borderColor: '#D1D5DB',
-                backgroundColor: '#F9FAFB',
+                backgroundColor: 'background.default',
               },
             }}
           >

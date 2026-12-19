@@ -128,7 +128,7 @@ export const RecentActivityCard: React.FC = () => {
                 {item.time}
               </Typography>
             </ListItem>
-            {index < activities.length - 1 && <Divider sx={{ borderColor: "#F9FAFB", mt: 1, mb: 1 }} />}
+            {index < activities.length - 1 && <Divider sx={{ borderColor: "#F4F3F0", mt: 1, mb: 1 }} />}
           </React.Fragment>
         ))}
       </List>

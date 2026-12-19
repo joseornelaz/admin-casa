@@ -317,7 +317,7 @@ export const AgregarVideoDialog: React.FC<AgregarVideoDialogProps> = ({
                 transition: 'all 0.2s ease',
                 '&:hover': {
                   borderColor: '#9CA3AF',
-                  backgroundColor: '#F9FAFB',
+                  backgroundColor: 'background.default',
                 },
               }}
             >
@@ -349,7 +349,7 @@ export const AgregarVideoDialog: React.FC<AgregarVideoDialogProps> = ({
                   boxShadow: 'none',
                   '&:hover': {
                     borderColor: '#D1D5DB',
-                    backgroundColor: '#F9FAFB',
+                    backgroundColor: 'background.default',
                     boxShadow: 'none',
                   },
                 }}
@@ -363,7 +363,7 @@ export const AgregarVideoDialog: React.FC<AgregarVideoDialogProps> = ({
                 border: '1px solid #E5E7EB',
                 borderRadius: '12px',
                 p: 1.5,
-                backgroundColor: '#F9FAFB',
+                backgroundColor: 'background.default',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
@@ -457,7 +457,7 @@ export const AgregarVideoDialog: React.FC<AgregarVideoDialogProps> = ({
               boxShadow: 'none',
               '&:hover': {
                 borderColor: '#D1D5DB',
-                backgroundColor: '#F9FAFB',
+                backgroundColor: 'background.default',
                 boxShadow: 'none',
               },
             }}

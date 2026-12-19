@@ -51,6 +51,7 @@ interface HeaderDegreeBarProps {
   onViewChange?: (view: ViewMode) => void;
   onSearchChange?: (query: string) => void;
   onDegreeChange?: (degree: DegreeOption) => void;
+  selectedDegreeId?: number | null;
   onSortChange?: (sort: SortOption) => void;
   onStatusChange?: (selectedStatuses: string[]) => void;
   selectedSort?: SortOption;
@@ -63,6 +64,7 @@ export const HeaderDegreeBar: React.FC<HeaderDegreeBarProps> = ({
   onViewChange,
   onSearchChange,
   onDegreeChange,
+  selectedDegreeId,
   onSortChange,
   onStatusChange,
   selectedSort: propSelectedSort,
@@ -101,11 +103,13 @@ export const HeaderDegreeBar: React.FC<HeaderDegreeBarProps> = ({
 
       setDataDegreeOptions(mappedOptions);
 
-      const firstDegree = mappedOptions[0];
-      setSelectedDegree(firstDegree);
+      const matchedDegree = selectedDegreeId
+        ? mappedOptions.find((degree) => degree.id === selectedDegreeId)
+        : null;
+      setSelectedDegree(matchedDegree || mappedOptions[0]);
       
     }
-  }, [totalCursosData]);
+  }, [totalCursosData, selectedDegreeId]);
 
   const handleDegreeSelect = useCallback((degree: any) => {
     setSelectedDegree(degree);
@@ -325,7 +329,7 @@ export const HeaderDegreeBar: React.FC<HeaderDegreeBarProps> = ({
             fontWeight: 500,
             whiteSpace: 'nowrap',
             boxShadow: 'none',
-            '&:hover': { borderColor: '#D1D5DB', backgroundColor: '#F9FAFB' }
+            '&:hover': { borderColor: '#D1D5DB', backgroundColor: 'background.default' }
           }}
         >
           {currentSortLabel}
@@ -447,7 +451,7 @@ export const HeaderDegreeBar: React.FC<HeaderDegreeBarProps> = ({
                 userSelect: 'none',
                 '&:hover': {
                   borderColor: isSelected ? '#93C5FD' : '#D1D5DB',
-                  backgroundColor: isSelected ? '#DBEAFE' : '#F9FAFB',
+                  backgroundColor: isSelected ? '#DBEAFE' : '#F4F3F0',
                 }
               }}
             >

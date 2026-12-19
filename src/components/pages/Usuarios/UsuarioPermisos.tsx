@@ -251,7 +251,7 @@ export const UsuarioPermisos: React.FC = () => {
           gap: 1.2,
           p: 1.6,
           borderRadius: "8px",
-          backgroundColor: "#F9FAFB",
+          backgroundColor: "background.default",
           border: "1px solid #E5E7EB",
           boxSizing: "border-box",
         }}
@@ -334,7 +334,7 @@ export const UsuarioPermisos: React.FC = () => {
                   userSelect: "none",
                   transition: "background-color 0.15s ease",
                   "&:hover": {
-                    backgroundColor: "#F9FAFB",
+                    backgroundColor: "background.default",
                   },
                 }}
               >

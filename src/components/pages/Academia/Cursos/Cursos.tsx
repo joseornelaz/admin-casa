@@ -1,4 +1,5 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import Box from "@mui/material/Box";
 import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
@@ -11,10 +12,10 @@ import { CursoCard } from "../../../molecules/CursoCard/CursoCard";
 import Grid from "@mui/material/Grid";
 import type { Curso, ViewMode } from "../../../../types/Cursos.interface";
 import { AgregarCursoDrawer } from "./AgregarCursoDrawer";
-import { EditarCursoDrawer } from "./EditarCursoDrawer";
 import { AgregarModuloDialog } from "./AgregarModuloDialog";
 import { DuplicarCursoDialog } from "./DuplicarCursoDialog";
 import { GetCursoByPlan } from "../../../../services/CursosService";
+import { AppRoutingPaths } from "@constants";
 
 const STATUS_ID_MAP: Record<string, string[]> = {
   published: ['publicado', 'published'],
@@ -23,17 +24,44 @@ const STATUS_ID_MAP: Record<string, string[]> = {
   unpublished: ['sin publicar', 'unpublished', 'despublicado'],
 };
 
-const Cursos: React.FC = () => {
+const CURSOS_VIEW_STATE_KEY = 'cursos_view_state';
 
-    const [viewMode, setViewMode] = useState<ViewMode>('grid');
+interface CursosViewState {
+  expandedCourseId: number | string | null;
+  idPlanEstudio: number | null;
+  viewMode: ViewMode;
+}
+
+const getStoredCursosState = (): Partial<CursosViewState> => {
+  try {
+    const raw = sessionStorage.getItem(CURSOS_VIEW_STATE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+};
+
+const saveStoredCursosState = (state: CursosViewState) => {
+  try {
+    sessionStorage.setItem(CURSOS_VIEW_STATE_KEY, JSON.stringify(state));
+  } catch {
+    // Ignorar errores de almacenamiento
+  }
+};
+
+const Cursos: React.FC = () => {
+    const navigate = useNavigate();
+    const initialStoredState = useMemo(() => getStoredCursosState(), []);
+
+    const [viewMode, setViewMode] = useState<ViewMode>(initialStoredState.viewMode ?? 'grid');
     const [isOpenRegistrar, setIsOpenRegistrar] = React.useState(false);
-    const [isOpenEditar, setIsOpenEditar] = React.useState(false);
     const [isOpenAgregarModulo, setIsOpenAgregarModulo] = React.useState(false);
     const [isOpenDuplicar, setIsOpenDuplicar] = React.useState(false);
     const [duplicatingCourse, setDuplicatingCourse] = React.useState<Curso | null>(null);
-    const [editingCourse, setEditingCourse] = React.useState<Curso | null>(null);
     const [selectedModule, setSelectedModule] = React.useState<Curso | null>(null);
-    const [idPlanEstudio, setIdPlanEstudio] = React.useState<number | null>(null);
+    const [idPlanEstudio, setIdPlanEstudio] = React.useState<number | null>(
+      initialStoredState.idPlanEstudio ?? null
+    );
 
     // Filtros, búsqueda y ordenamiento
     const [searchQuery, setSearchQuery] = useState('');
@@ -41,7 +69,17 @@ const Cursos: React.FC = () => {
     const [selectedStatuses, setSelectedStatuses] = useState<string[]>([]);
 
     // Estado para saber qué curso está expandido (guardamos su ID o índice)
-    const [expandedCourseId, setExpandedCourseId] = useState<number | string | null>(null);
+    const [expandedCourseId, setExpandedCourseId] = useState<number | string | null>(
+      initialStoredState.expandedCourseId ?? null
+    );
+
+    useEffect(() => {
+      saveStoredCursosState({
+        expandedCourseId,
+        idPlanEstudio,
+        viewMode,
+      });
+    }, [expandedCourseId, idPlanEstudio, viewMode]);
 
     const { data: cursosData, isLoading: isCursosLoading } = GetCursoByPlan(idPlanEstudio ?? 0, {
         enabled: !!idPlanEstudio,
@@ -115,13 +153,17 @@ const Cursos: React.FC = () => {
     };
 
     const handleOpenEdit = (course: Curso) => {
-      setEditingCourse(course);
-      setIsOpenEditar(true);
+      setExpandedCourseId(course.id_curso);
+      saveStoredCursosState({
+        expandedCourseId: course.id_curso,
+        idPlanEstudio,
+        viewMode,
+      });
+      navigate(AppRoutingPaths.EDITAR_CURSO.replace(':id', String(course.id_curso)));
     };
 
     const handleOpenAgregarModulo = (course: Curso) => {
         console.log('Curso seleccionado para agregar módulo:', course);
-      setEditingCourse(course);
       setSelectedModule(course);
       setIsOpenAgregarModulo(true);
     };
@@ -159,6 +201,7 @@ const Cursos: React.FC = () => {
                 onSortChange={(sort) => setSortOption(sort)}
                 selectedStatuses={selectedStatuses}
                 onStatusChange={(statuses) => setSelectedStatuses(statuses)}
+                selectedDegreeId={idPlanEstudio}
                 onDegreeChange={(degree) => handleDegreeChange(degree)}
             />
             {
@@ -247,7 +290,6 @@ const Cursos: React.FC = () => {
                 </>
             }
             <AgregarCursoDrawer open={isOpenRegistrar} onClose={() => setIsOpenRegistrar(false)} />
-            <EditarCursoDrawer open={isOpenEditar} onClose={() => setIsOpenEditar(false)} cursoData={editingCourse} />
             <AgregarModuloDialog open={isOpenAgregarModulo} idCurso={selectedModule?.id_curso} onClose={() => setIsOpenAgregarModulo(false)} onSave={handleSaveModulo}  />
             <DuplicarCursoDialog
               open={isOpenDuplicar}

@@ -212,7 +212,7 @@ export const GrupoTablaEstudiantes: React.FC = () => {
                 <TableRow
                   key={student.id}
                   sx={{
-                    "&:hover": { backgroundColor: "#F9FAFB" },
+                    "&:hover": { backgroundColor: "background.default" },
                   }}
                 >
                   {/* ALUMNO */}
@@ -328,7 +328,7 @@ export const GrupoTablaEstudiantes: React.FC = () => {
             textTransform: "none",
             py: 1,
             "&:hover": {
-              backgroundColor: "#F9FAFB",
+              backgroundColor: "background.default",
               borderColor: "#D1D5DB",
             },
           }}
