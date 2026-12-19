@@ -5,8 +5,11 @@ import { ThemeProvider } from "@mui/material/styles";
 import GlobalHeader from "../../organisms/GlobalHeader/GlobalHeader";
 import GlobalSidenav from "../../organisms/GlobalSidenav/GlobalSidenav";
 import { useThemeMode } from "../../../themes/theme";
+import { MainLayoutProvider, useMainLayout } from "../../../context/MainLayoutContext";
 
-export const GlobalTemplate: React.FC = () => {
+const GlobalTemplateContent: React.FC = () => {
+  // Ahora sí está dentro de <MainLayoutProvider>
+  const { mainPadding } = useMainLayout();
   const [collapsed, setCollapsed] = useState<boolean>(false);
   const { headerSidenavTheme } = useThemeMode();
 
@@ -36,26 +39,39 @@ export const GlobalTemplate: React.FC = () => {
       >
         {/* Sidenav Izquierdo (Aplica modo light/dark sólo al Sidenav) */}
         <ThemeProvider theme={headerSidenavTheme}>
-          <GlobalSidenav collapsed={collapsed} onToggleCollapse={() => setCollapsed(!collapsed)} />
+          <GlobalSidenav
+            collapsed={collapsed}
+            onToggleCollapse={() => setCollapsed(!collapsed)}
+          />
         </ThemeProvider>
 
-        {/* Canvas de Contenido Principal (Mantiene SIEMPRE el tema claro original de la aplicación para todos los demás componentes) */}
+        {/* Canvas de Contenido Principal */}
         <Box
           component="main"
-          sx={{
-            flex: 1,
-            backgroundColor: "#F9FAFB",
-            overflowY: "auto",
-            p: { xs: 2, sm: 3, md: 4 },
-            paddingBottom: "0px !important", // Evita que el padding inferior afecte al scroll
-            boxSizing: "border-box",
-            transition: "all 0.25s cubic-bezier(0.4, 0, 0.2, 1)",
-          }}
+          sx={[
+            {
+              flex: 1,
+              backgroundColor: "background.default",
+              overflowY: "auto",
+              paddingBottom: "0px !important",
+              boxSizing: "border-box",
+              transition: "all 0.25s cubic-bezier(0.4, 0, 0.2, 1)",
+            },
+            ...(Array.isArray(mainPadding) ? mainPadding : [mainPadding]),
+          ]}
         >
           <Outlet />
         </Box>
       </Box>
     </Box>
+  );
+};
+
+export const GlobalTemplate: React.FC = () => {
+  return (
+    <MainLayoutProvider>
+      <GlobalTemplateContent />
+    </MainLayoutProvider>
   );
 };
 

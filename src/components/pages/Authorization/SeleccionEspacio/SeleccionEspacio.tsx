@@ -127,7 +127,7 @@ export const SeleccionEspacio: React.FC = () => {
         width: "100vw",
         height: "100vh",
         display: "flex",
-        backgroundColor: "#F9FAFB",
+        backgroundColor: "background.default",
         overflow: "hidden",
       }}
     >
@@ -400,12 +400,12 @@ export const SeleccionEspacio: React.FC = () => {
                             px: 2.5,
                             py: 1.8,
                             cursor: "pointer",
-                            backgroundColor: isSelected ? "#F9FAFB" : "transparent",
+                            backgroundColor: isSelected ? "#F4F3F0" : "transparent",
                             borderBottom:
                               index < selectedOrg.programas.length - 1 ? "1px solid #F3F4F6" : "none",
                             transition: "background-color 0.15s ease",
                             "&:hover": {
-                              backgroundColor: "#F9FAFB",
+                              backgroundColor: "background.default",
                             },
                           }}
                         >
@@ -531,11 +531,11 @@ export const SeleccionEspacio: React.FC = () => {
                                 px: 3,
                                 py: 1.8,
                                 cursor: "pointer",
-                                backgroundColor: isSelected ? "#F9FAFB" : "transparent",
+                                backgroundColor: isSelected ? "#F4F3F0" : "transparent",
                                 borderBottom:
                                   idx < org.programas.length - 1 ? "1px solid #F3F4F6" : "none",
                                 "&:hover": {
-                                  backgroundColor: "#F9FAFB",
+                                  backgroundColor: "background.default",
                                 },
                               }}
                             >

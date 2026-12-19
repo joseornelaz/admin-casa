@@ -81,7 +81,7 @@ export const RecentStudentsCard: React.FC = () => {
               px: 2.5,
               py: 1,
               cursor: "pointer",
-              "&:hover": { backgroundColor: "#F9FAFB" },
+              "&:hover": { backgroundColor: "background.default" },
             }}
           >
             <ListItemAvatar sx={{ minWidth: 48 }}>

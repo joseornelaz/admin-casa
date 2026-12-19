@@ -285,7 +285,7 @@ export const ActividadForoForm: React.FC<ActividadForoFormProps> = ({
     } else {
       // Para Word o PDF se inserta una tarjeta de referencia visual
       editor.chain().focus().insertContent(
-        `<div style="padding: 10px; background-color: #F9FAFB; border: 1px dashed #D1D5DB; border-radius: 8px; margin: 8px 0; display: flex; align-items: center; gap: 8px;">
+        `<div style="padding: 10px; background-color: #F4F3F0; border: 1px dashed #D1D5DB; border-radius: 8px; margin: 8px 0; display: flex; align-items: center; gap: 8px;">
           📄 <strong>Documento importado:</strong> ${file.name} (${(file.size / 1024).toFixed(1)} KB)
         </div><p></p>`
       ).run();
@@ -886,7 +886,7 @@ export const ActividadForoForm: React.FC<ActividadForoFormProps> = ({
                       backgroundColor: '#FFFFFF',
                       '&:hover': {
                         borderColor: '#D1D5DB',
-                        backgroundColor: '#F9FAFB',
+                        backgroundColor: 'background.default',
                       },
                     }}
                   >
@@ -993,7 +993,7 @@ export const ActividadForoForm: React.FC<ActividadForoFormProps> = ({
                 fontWeight: 600,
                 '&:hover': {
                   borderColor: '#D1D5DB',
-                  backgroundColor: '#F9FAFB',
+                  backgroundColor: 'background.default',
                 },
               }}
             >

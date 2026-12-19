@@ -165,7 +165,7 @@ export const Step2Documentos: React.FC<Step2Props> = ({
               size="small"
               value={modalidadExpediente}
               onChange={(e) => setModalidadExpediente(e.target.value)}
-              sx={{ backgroundColor: "#F9FAFB", borderRadius: "8px" }}
+              sx={{ backgroundColor: "background.default", borderRadius: "8px" }}
             />
           </Box>
 
@@ -178,7 +178,7 @@ export const Step2Documentos: React.FC<Step2Props> = ({
               size="small"
               value={estatusRecepcion}
               onChange={(e) => setEstatusRecepcion(e.target.value)}
-              sx={{ backgroundColor: "#F9FAFB", borderRadius: "8px" }}
+              sx={{ backgroundColor: "background.default", borderRadius: "8px" }}
             />
           </Box>
         </Stack>
@@ -258,18 +258,18 @@ export const Step2Documentos: React.FC<Step2Props> = ({
             <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
               <Box sx={{ flex: 1 }}>
                 <Typography variant="caption" sx={{ fontWeight: 700, color: "#6B7280", mb: 0.5, display: "block" }}>Acción</Typography>
-                <TextField fullWidth size="small" value={doc1Accion} onChange={(e) => setDoc1Accion(e.target.value)} sx={{ backgroundColor: "#F9FAFB", borderRadius: "8px" }} />
+                <TextField fullWidth size="small" value={doc1Accion} onChange={(e) => setDoc1Accion(e.target.value)} sx={{ backgroundColor: "background.default", borderRadius: "8px" }} />
               </Box>
 
               <Box sx={{ flex: 1 }}>
                 <Typography variant="caption" sx={{ fontWeight: 700, color: "#6B7280", mb: 0.5, display: "block" }}>Condición del documento</Typography>
-                <TextField fullWidth size="small" value={doc1Condicion} onChange={(e) => setDoc1Condicion(e.target.value)} sx={{ backgroundColor: "#F9FAFB", borderRadius: "8px" }} />
+                <TextField fullWidth size="small" value={doc1Condicion} onChange={(e) => setDoc1Condicion(e.target.value)} sx={{ backgroundColor: "background.default", borderRadius: "8px" }} />
               </Box>
             </Stack>
 
             <Box>
               <Typography variant="caption" sx={{ fontWeight: 700, color: "#6B7280", mb: 0.5, display: "block" }}>Observaciones del documento</Typography>
-              <TextField fullWidth multiline rows={2} placeholder="Comentarios acerca del documento" value={doc1Obs} onChange={(e) => setDoc1Obs(e.target.value)} sx={{ backgroundColor: "#F9FAFB", borderRadius: "8px" }} />
+              <TextField fullWidth multiline rows={2} placeholder="Comentarios acerca del documento" value={doc1Obs} onChange={(e) => setDoc1Obs(e.target.value)} sx={{ backgroundColor: "background.default", borderRadius: "8px" }} />
             </Box>
 
             <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ pt: 1 }}>
@@ -351,18 +351,18 @@ export const Step2Documentos: React.FC<Step2Props> = ({
             <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
               <Box sx={{ flex: 1 }}>
                 <Typography variant="caption" sx={{ fontWeight: 700, color: "#6B7280", mb: 0.5, display: "block" }}>Acción</Typography>
-                <TextField fullWidth size="small" value={doc2Accion} onChange={(e) => setDoc2Accion(e.target.value)} sx={{ backgroundColor: "#F9FAFB", borderRadius: "8px" }} />
+                <TextField fullWidth size="small" value={doc2Accion} onChange={(e) => setDoc2Accion(e.target.value)} sx={{ backgroundColor: "background.default", borderRadius: "8px" }} />
               </Box>
 
               <Box sx={{ flex: 1 }}>
                 <Typography variant="caption" sx={{ fontWeight: 700, color: "#6B7280", mb: 0.5, display: "block" }}>Condición del documento</Typography>
-                <TextField fullWidth size="small" value={doc2Condicion} onChange={(e) => setDoc2Condicion(e.target.value)} sx={{ backgroundColor: "#F9FAFB", borderRadius: "8px" }} />
+                <TextField fullWidth size="small" value={doc2Condicion} onChange={(e) => setDoc2Condicion(e.target.value)} sx={{ backgroundColor: "background.default", borderRadius: "8px" }} />
               </Box>
             </Stack>
 
             <Box>
               <Typography variant="caption" sx={{ fontWeight: 700, color: "#6B7280", mb: 0.5, display: "block" }}>Observaciones del documento</Typography>
-              <TextField fullWidth multiline rows={2} value={doc2Obs} onChange={(e) => setDoc2Obs(e.target.value)} sx={{ backgroundColor: "#F9FAFB", borderRadius: "8px" }} />
+              <TextField fullWidth multiline rows={2} value={doc2Obs} onChange={(e) => setDoc2Obs(e.target.value)} sx={{ backgroundColor: "background.default", borderRadius: "8px" }} />
             </Box>
 
             <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ pt: 1 }}>
@@ -443,12 +443,12 @@ export const Step2Documentos: React.FC<Step2Props> = ({
           <Stack spacing={1.8}>
             <Box>
               <Typography variant="caption" sx={{ fontWeight: 700, color: "#6B7280", mb: 0.5, display: "block" }}>Condición del documento</Typography>
-              <TextField fullWidth size="small" value={doc3Condicion} onChange={(e) => setDoc3Condicion(e.target.value)} sx={{ backgroundColor: "#F9FAFB", borderRadius: "8px" }} />
+              <TextField fullWidth size="small" value={doc3Condicion} onChange={(e) => setDoc3Condicion(e.target.value)} sx={{ backgroundColor: "background.default", borderRadius: "8px" }} />
             </Box>
 
             <Box>
               <Typography variant="caption" sx={{ fontWeight: 700, color: "#6B7280", mb: 0.5, display: "block" }}>Observaciones del documento</Typography>
-              <TextField fullWidth multiline rows={2} placeholder="Comentarios acerca del documento" value={doc3Obs} onChange={(e) => setDoc3Obs(e.target.value)} sx={{ backgroundColor: "#F9FAFB", borderRadius: "8px" }} />
+              <TextField fullWidth multiline rows={2} placeholder="Comentarios acerca del documento" value={doc3Obs} onChange={(e) => setDoc3Obs(e.target.value)} sx={{ backgroundColor: "background.default", borderRadius: "8px" }} />
             </Box>
 
             <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ pt: 1 }}>
@@ -493,7 +493,7 @@ export const Step2Documentos: React.FC<Step2Props> = ({
                 p: 2.5,
                 cursor: "pointer",
                 transition: "background-color 0.15s ease",
-                "&:hover": { backgroundColor: "#F9FAFB" },
+                "&:hover": { backgroundColor: "background.default" },
               }}
             >
               <Stack direction="row" spacing={1.5} alignItems="center">
@@ -530,17 +530,17 @@ export const Step2Documentos: React.FC<Step2Props> = ({
                   <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
                     <Box sx={{ flex: 1 }}>
                       <Typography variant="caption" sx={{ fontWeight: 700, color: "#6B7280", mb: 0.5, display: "block" }}>Acción</Typography>
-                      <TextField fullWidth size="small" value={doc4Accion} onChange={(e) => setDoc4Accion(e.target.value)} sx={{ backgroundColor: "#F9FAFB", borderRadius: "8px" }} />
+                      <TextField fullWidth size="small" value={doc4Accion} onChange={(e) => setDoc4Accion(e.target.value)} sx={{ backgroundColor: "background.default", borderRadius: "8px" }} />
                     </Box>
                     <Box sx={{ flex: 1 }}>
                       <Typography variant="caption" sx={{ fontWeight: 700, color: "#6B7280", mb: 0.5, display: "block" }}>Condición del documento</Typography>
-                      <TextField fullWidth size="small" value={doc4Condicion} onChange={(e) => setDoc4Condicion(e.target.value)} sx={{ backgroundColor: "#F9FAFB", borderRadius: "8px" }} />
+                      <TextField fullWidth size="small" value={doc4Condicion} onChange={(e) => setDoc4Condicion(e.target.value)} sx={{ backgroundColor: "background.default", borderRadius: "8px" }} />
                     </Box>
                   </Stack>
 
                   <Box>
                     <Typography variant="caption" sx={{ fontWeight: 700, color: "#6B7280", mb: 0.5, display: "block" }}>Observaciones del documento</Typography>
-                    <TextField fullWidth multiline rows={2} placeholder="Comentarios acerca del documento" value={doc4Obs} onChange={(e) => setDoc4Obs(e.target.value)} sx={{ backgroundColor: "#F9FAFB", borderRadius: "8px" }} />
+                    <TextField fullWidth multiline rows={2} placeholder="Comentarios acerca del documento" value={doc4Obs} onChange={(e) => setDoc4Obs(e.target.value)} sx={{ backgroundColor: "background.default", borderRadius: "8px" }} />
                   </Box>
 
                   <Box sx={{ display: "flex", justifyContent: "flex-end", pt: 1 }}>
@@ -564,7 +564,7 @@ export const Step2Documentos: React.FC<Step2Props> = ({
                 p: 2.5,
                 cursor: "pointer",
                 transition: "background-color 0.15s ease",
-                "&:hover": { backgroundColor: "#F9FAFB" },
+                "&:hover": { backgroundColor: "background.default" },
               }}
             >
               <Stack direction="row" spacing={1.5} alignItems="center">
@@ -601,17 +601,17 @@ export const Step2Documentos: React.FC<Step2Props> = ({
                   <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
                     <Box sx={{ flex: 1 }}>
                       <Typography variant="caption" sx={{ fontWeight: 700, color: "#6B7280", mb: 0.5, display: "block" }}>Acción</Typography>
-                      <TextField fullWidth size="small" value={doc5Accion} onChange={(e) => setDoc5Accion(e.target.value)} sx={{ backgroundColor: "#F9FAFB", borderRadius: "8px" }} />
+                      <TextField fullWidth size="small" value={doc5Accion} onChange={(e) => setDoc5Accion(e.target.value)} sx={{ backgroundColor: "background.default", borderRadius: "8px" }} />
                     </Box>
                     <Box sx={{ flex: 1 }}>
                       <Typography variant="caption" sx={{ fontWeight: 700, color: "#6B7280", mb: 0.5, display: "block" }}>Condición del documento</Typography>
-                      <TextField fullWidth size="small" value={doc5Condicion} onChange={(e) => setDoc5Condicion(e.target.value)} sx={{ backgroundColor: "#F9FAFB", borderRadius: "8px" }} />
+                      <TextField fullWidth size="small" value={doc5Condicion} onChange={(e) => setDoc5Condicion(e.target.value)} sx={{ backgroundColor: "background.default", borderRadius: "8px" }} />
                     </Box>
                   </Stack>
 
                   <Box>
                     <Typography variant="caption" sx={{ fontWeight: 700, color: "#6B7280", mb: 0.5, display: "block" }}>Observaciones del documento</Typography>
-                    <TextField fullWidth multiline rows={2} placeholder="Comentarios acerca del documento" value={doc5Obs} onChange={(e) => setDoc5Obs(e.target.value)} sx={{ backgroundColor: "#F9FAFB", borderRadius: "8px" }} />
+                    <TextField fullWidth multiline rows={2} placeholder="Comentarios acerca del documento" value={doc5Obs} onChange={(e) => setDoc5Obs(e.target.value)} sx={{ backgroundColor: "background.default", borderRadius: "8px" }} />
                   </Box>
 
                   <Box sx={{ display: "flex", justifyContent: "flex-end", pt: 1 }}>
@@ -635,7 +635,7 @@ export const Step2Documentos: React.FC<Step2Props> = ({
                 p: 2.5,
                 cursor: "pointer",
                 transition: "background-color 0.15s ease",
-                "&:hover": { backgroundColor: "#F9FAFB" },
+                "&:hover": { backgroundColor: "background.default" },
               }}
             >
               <Stack direction="row" spacing={1.5} alignItems="center">
@@ -672,17 +672,17 @@ export const Step2Documentos: React.FC<Step2Props> = ({
                   <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
                     <Box sx={{ flex: 1 }}>
                       <Typography variant="caption" sx={{ fontWeight: 700, color: "#6B7280", mb: 0.5, display: "block" }}>Acción</Typography>
-                      <TextField fullWidth size="small" value={doc6Accion} onChange={(e) => setDoc6Accion(e.target.value)} sx={{ backgroundColor: "#F9FAFB", borderRadius: "8px" }} />
+                      <TextField fullWidth size="small" value={doc6Accion} onChange={(e) => setDoc6Accion(e.target.value)} sx={{ backgroundColor: "background.default", borderRadius: "8px" }} />
                     </Box>
                     <Box sx={{ flex: 1 }}>
                       <Typography variant="caption" sx={{ fontWeight: 700, color: "#6B7280", mb: 0.5, display: "block" }}>Condición del documento</Typography>
-                      <TextField fullWidth size="small" value={doc6Condicion} onChange={(e) => setDoc6Condicion(e.target.value)} sx={{ backgroundColor: "#F9FAFB", borderRadius: "8px" }} />
+                      <TextField fullWidth size="small" value={doc6Condicion} onChange={(e) => setDoc6Condicion(e.target.value)} sx={{ backgroundColor: "background.default", borderRadius: "8px" }} />
                     </Box>
                   </Stack>
 
                   <Box>
                     <Typography variant="caption" sx={{ fontWeight: 700, color: "#6B7280", mb: 0.5, display: "block" }}>Observaciones del documento</Typography>
-                    <TextField fullWidth multiline rows={2} placeholder="Comentarios acerca del documento" value={doc6Obs} onChange={(e) => setDoc6Obs(e.target.value)} sx={{ backgroundColor: "#F9FAFB", borderRadius: "8px" }} />
+                    <TextField fullWidth multiline rows={2} placeholder="Comentarios acerca del documento" value={doc6Obs} onChange={(e) => setDoc6Obs(e.target.value)} sx={{ backgroundColor: "background.default", borderRadius: "8px" }} />
                   </Box>
 
                   <Box sx={{ display: "flex", justifyContent: "flex-end", pt: 1 }}>
@@ -730,7 +730,7 @@ export const Step2Documentos: React.FC<Step2Props> = ({
 
           <Box>
             <Typography variant="caption" sx={{ fontWeight: 700, color: "#6B7280", mb: 0.5, display: "block" }}>Observaciones y/o comentarios</Typography>
-            <TextField fullWidth multiline rows={2} placeholder="Escribe si hay observaciones y/o comentarios" value={doc7Obs} onChange={(e) => setDoc7Obs(e.target.value)} sx={{ backgroundColor: "#F9FAFB", borderRadius: "8px" }} />
+            <TextField fullWidth multiline rows={2} placeholder="Escribe si hay observaciones y/o comentarios" value={doc7Obs} onChange={(e) => setDoc7Obs(e.target.value)} sx={{ backgroundColor: "background.default", borderRadius: "8px" }} />
           </Box>
         </Box>
       </Box>

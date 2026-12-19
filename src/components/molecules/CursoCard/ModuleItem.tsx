@@ -14,21 +14,23 @@ import type { RecursosResponse } from "../../../types/Cursos.interface";
 import { DeleteRecurso } from "../../../services/CursosService";
 import { ConfirmDialog } from "../Dialogs/ConfirmDialog/ConfirmDialog";
 import React from "react";
-import { EditarRecursoDialog } from "../Dialogs/EditarRecursoDialog/EditarRecursoDialog";
+import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { MODULOS_CURSOS } from "../../../types/endpoints";
+import { AppRoutingPaths } from "@constants";
 import Tooltip from "@mui/material/Tooltip";
 
 interface ModuleItemProps {
   title: string;
   item: RecursosResponse;
   moduloId: number;
+  onView?: (item: RecursosResponse, moduloId: number) => void;
 }
 
-export const ModuleItem: React.FC<ModuleItemProps> = ({ title, item, moduloId }) => {
+export const ModuleItem: React.FC<ModuleItemProps> = ({ title, item, moduloId, onView }) => {
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [openConfirmDialog, setOpenConfirmDialog] = React.useState(false);
-  const [openEditDialog, setOpenEditDialog] = React.useState(false);
 
   const handleDelete = async () => {
     await DeleteRecurso(item.id_recurso);
@@ -39,13 +41,11 @@ export const ModuleItem: React.FC<ModuleItemProps> = ({ title, item, moduloId })
   };
 
   const handleEdit = () => {
-    console.log('Edit item:', item);
-    setOpenEditDialog(true);
+    navigate(AppRoutingPaths.EDITAR_CONTENIDO.replace(':id', String(item.id_recurso)));
   };
 
   const handleView = () => {
-    console.log('View item:', item);
-    // Aquí puedes agregar la lógica para ver el elemento
+    onView?.(item, moduloId);
   };
 
   return (
@@ -82,12 +82,6 @@ export const ModuleItem: React.FC<ModuleItemProps> = ({ title, item, moduloId })
         textoConfirmacion={`¿Estás seguro de que deseas eliminar el recurso "${title}"?`}
         onClose={() => setOpenConfirmDialog(false)}
         onConfirm={handleDelete}
-      />
-      <EditarRecursoDialog 
-        open={openEditDialog}
-        recurso={item}
-        onClose={() => setOpenEditDialog(false)}
-        moduloId={moduloId}
       />
     </Box>
   );

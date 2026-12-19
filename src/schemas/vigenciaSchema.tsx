@@ -26,6 +26,7 @@ export const VigenciaFormSchema = (materiasValidas: number[]) =>
       .trim()
       .min(1, { message: "Fecha fin es requerida" }),
     fechaProrroga: z.string(),
+    fechaLimiteCarga: z.string().optional(),
   });
 
 export type VigenciaFormData = z.infer<ReturnType<typeof VigenciaFormSchema>>;

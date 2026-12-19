@@ -44,7 +44,7 @@ export const AccesoRapidoCard: React.FC = () => {
                   borderRadius: "20px",
                   py: 0.8,
                   fontSize: "0.8rem",
-                  backgroundColor: "#F9FAFB",
+                  backgroundColor: "background.default",
                   "&:hover": { backgroundColor: "#F3F4F6", borderColor: "#D1D5DB" },
                 }}
               >
@@ -62,7 +62,7 @@ export const AccesoRapidoCard: React.FC = () => {
                   borderRadius: "20px",
                   py: 0.8,
                   fontSize: "0.8rem",
-                  backgroundColor: "#F9FAFB",
+                  backgroundColor: "background.default",
                   "&:hover": { backgroundColor: "#F3F4F6", borderColor: "#D1D5DB" },
                 }}
               >
@@ -80,7 +80,7 @@ export const AccesoRapidoCard: React.FC = () => {
                   borderRadius: "20px",
                   py: 0.8,
                   fontSize: "0.8rem",
-                  backgroundColor: "#F9FAFB",
+                  backgroundColor: "background.default",
                   "&:hover": { backgroundColor: "#F3F4F6", borderColor: "#D1D5DB" },
                 }}
               >

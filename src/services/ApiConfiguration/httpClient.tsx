@@ -2,8 +2,10 @@ import axios from 'axios';
 import type { AxiosError, AxiosInstance, AxiosRequestConfig, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 import { getToken, setToken } from '../../hooks/useLocalStorage';
 import * as crypto from '../../utils/crypto';
+import { mockAdapter } from '../../mocks/mockAdapter';
 
 const BASE_URL = import.meta.env.VITE_APP_API_BASE_URL;
+const USE_MOCKS = import.meta.env.VITE_USE_MOCKS === 'true';
 
 // Extendemos la configuración para evitar bucles infinitos en peticiones reintentadas
 interface CustomAxiosRequestConfig extends InternalAxiosRequestConfig {
@@ -29,6 +31,7 @@ class httpClient {
         'Content-Type': 'application/json',
       },
       withCredentials: true, // Vital para enviar y recibir la cookie HttpOnly del Refresh Token
+      ...(USE_MOCKS ? { adapter: mockAdapter } : {}),
     });
 
     this.initializeInterceptors();

@@ -8,7 +8,8 @@ type dsButtonProps = {
     fullWidth?: boolean;
     variant?: 'text' | 'outlined' | 'contained';
     size?: 'small' | 'medium' | 'large';
-    onClick: () => void;
+    onClick?: () => void;
+    type?: 'button' | 'submit' | 'reset';
     children: React.ReactNode;
     sxProps?: SxProps<Theme>;
     isLoading?: boolean;
@@ -16,7 +17,7 @@ type dsButtonProps = {
     iconPosition?: 'start' | 'end';
 };
 
-const Button = ({ color = 'primary', variant = 'contained', size = 'medium', children, disabled, onClick, sxProps, fullWidth, isLoading, icon, iconPosition = 'end' }: dsButtonProps) => {
+const Button = ({ color = 'primary', variant = 'contained', size = 'medium', children, disabled, onClick, type, sxProps, fullWidth, isLoading, icon, iconPosition = 'end' }: dsButtonProps) => {
     return (
         <ButtonMUI 
             fullWidth={fullWidth}
@@ -24,6 +25,7 @@ const Button = ({ color = 'primary', variant = 'contained', size = 'medium', chi
             color={color}
             variant={variant} 
             size={size}
+            type={type}
             onClick={onClick}
             sx={sxProps}
             loading={isLoading}

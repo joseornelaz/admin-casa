@@ -531,7 +531,7 @@ export const ContenidoEvaluacionForm: React.FC<ContenidoEvaluacionFormProps> = (
                       boxShadow: '0 1px 2px rgba(0, 0, 0, 0.05)',
                       '&:hover': {
                         borderColor: '#D1D5DB',
-                        backgroundColor: '#F9FAFB',
+                        backgroundColor: 'background.default',
                       },
                     }}
                   >
@@ -566,7 +566,7 @@ export const ContenidoEvaluacionForm: React.FC<ContenidoEvaluacionFormProps> = (
               fontWeight: 600,
               '&:hover': {
                 borderColor: '#D1D5DB',
-                backgroundColor: '#F9FAFB',
+                backgroundColor: 'background.default',
               },
             }}
           >

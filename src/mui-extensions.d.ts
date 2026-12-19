@@ -63,3 +63,18 @@ declare module '@mui/material/Typography' {
     body5: true;
   }
 }
+
+declare module "@mui/material/styles" {
+  interface Palette {
+    border: {
+      main: string;
+      light: string;
+    };
+  }
+  interface PaletteOptions {
+    border?: {
+      main: string;
+      light: string;
+    };
+  }
+}

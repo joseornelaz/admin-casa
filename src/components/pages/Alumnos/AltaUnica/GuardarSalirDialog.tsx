@@ -77,7 +77,7 @@ export const GuardarSalirDialog: React.FC<GuardarSalirDialogProps> = ({ open, on
                         px: 2.2,
                         py: 0.8,
                         fontSize: "0.85rem",
-                        "&:hover": { backgroundColor: "#F9FAFB", borderColor: "#D1D5DB" },
+                        "&:hover": { backgroundColor: "background.default", borderColor: "#D1D5DB" },
                       }}
                     >
                       Salir sin guardar

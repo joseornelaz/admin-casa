@@ -73,7 +73,7 @@ export const AlumnoInscritoDialog: React.FC<AlumnoInscritoDialogProps> = ({ open
         
                   <Box
                     sx={{
-                      backgroundColor: "#F9FAFB",
+                      backgroundColor: "background.default",
                       border: "1px solid #F3F4F6",
                       borderRadius: "12px",
                       p: 2,

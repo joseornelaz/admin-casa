@@ -13,6 +13,11 @@ import {
   Divider,
 } from "@mui/material";
 import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
+import AssignmentTurnedInOutlinedIcon from "@mui/icons-material/AssignmentTurnedInOutlined";
+import HeadsetMicOutlinedIcon from "@mui/icons-material/HeadsetMicOutlined";
+import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
+import CalendarTodayOutlinedIcon from "@mui/icons-material/CalendarTodayOutlined";
+import AccountCircleOutlinedIcon from "@mui/icons-material/AccountCircleOutlined";
 import SearchIcon from "@mui/icons-material/Search";
 import PersonAddOutlinedIcon from "@mui/icons-material/PersonAddOutlined";
 import AssignmentIndOutlinedIcon from "@mui/icons-material/AssignmentIndOutlined";
@@ -161,7 +166,29 @@ export const GlobalSidenav: React.FC<GlobalSidenavProps> = ({
       </IconButton>
 
       {/* SECCIÓN SUPERIOR: CARD DE CONTEXTO & LISTA DE MENÚS */}
-      <Box sx={{ flex: 1, overflowY: "auto", overflowX: "hidden", pr: 0.2 }}>
+      <Box
+        sx={{
+          flex: 1,
+          overflowY: "auto",
+          overflowX: "hidden",
+          pr: 0.5,
+          scrollbarWidth: "thin",
+          scrollbarColor: "rgba(255, 255, 255, 0.16) transparent",
+          "&::-webkit-scrollbar": {
+            width: "5px",
+          },
+          "&::-webkit-scrollbar-track": {
+            background: "transparent",
+          },
+          "&::-webkit-scrollbar-thumb": {
+            backgroundColor: "rgba(255, 255, 255, 0.16)",
+            borderRadius: "999px",
+          },
+          "&::-webkit-scrollbar-thumb:hover": {
+            backgroundColor: "rgba(255, 255, 255, 0.3)",
+          },
+        }}
+      >
         {/* Active Program Card (Clic para desplegar menú) */}
         {isCollapsed ? (
           <Box sx={{ display: "flex", justifyContent: "center", mb: 2, mt: 0.5 }}>
@@ -820,6 +847,72 @@ export const GlobalSidenav: React.FC<GlobalSidenavProps> = ({
             )}
           </Box>
         </Tooltip>
+
+        <Divider sx={{ my: 1.5 }} />
+
+        {/* TUTORES */}
+        {!isCollapsed && (
+          <Typography
+            variant="caption"
+            sx={{
+              color: "text.secondary",
+              fontSize: "0.65rem",
+              fontWeight: 700,
+              letterSpacing: "1.2px",
+              px: 1.8,
+              mb: 0.8,
+              display: "block",
+            }}
+          >
+            TUTORES
+          </Typography>
+        )}
+
+        {[
+          { label: "Inicio", icon: HomeOutlinedIcon, path: AppRoutingPaths.HOME },
+          { label: "Evaluaciones", icon: AssignmentTurnedInOutlinedIcon, path: AppRoutingPaths.TUTORES_EVALUACIONES },
+          { label: "Solicitudes", icon: HeadsetMicOutlinedIcon, path: AppRoutingPaths.SOLICITUDES },
+          { label: "Mis grupos", icon: GroupsOutlinedIcon, path: AppRoutingPaths.HOME },
+          { label: "Agenda", icon: CalendarTodayOutlinedIcon, path: AppRoutingPaths.HOME },
+          { label: "Mi perfil público", icon: AccountCircleOutlinedIcon, path: AppRoutingPaths.HOME },
+        ].map(({ label, icon: Icon, path }) => {
+          const active = path !== AppRoutingPaths.HOME && isActive(path);
+          return (
+            <Tooltip key={label} title={isCollapsed ? label : ""} placement="right">
+              <Box
+                onClick={() => navigate(path)}
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: isCollapsed ? "center" : "flex-start",
+                  gap: 1.5,
+                  px: isCollapsed ? 0 : 1.8,
+                  py: isCollapsed ? 1 : 0.8,
+                  borderRadius: "8px",
+                  cursor: "pointer",
+                  backgroundColor: active ? "action.selected" : "transparent",
+                  color: active ? "text.primary" : "text.secondary",
+                  "&:hover": {
+                    backgroundColor: "action.hover",
+                    color: "text.primary",
+                  },
+                }}
+              >
+                <Icon sx={{ fontSize: isCollapsed ? 20 : 18 }} />
+                {!isCollapsed && (
+                  <Typography
+                    variant="body2"
+                    sx={{ fontSize: "0.82rem", fontWeight: active ? 600 : 500 }}
+                  >
+                    {label}
+                  </Typography>
+                )}
+              </Box>
+            </Tooltip>
+          );
+        })}
+
+        <Divider sx={{ my: 1.5 }} />
 
         {/* INSUMOS */}
         {!isCollapsed && (

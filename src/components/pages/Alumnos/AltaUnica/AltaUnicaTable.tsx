@@ -109,7 +109,7 @@ export const AltaUnicaTable: React.FC<AltaUnicaTableProps> = ({
         }}
       >
         <Table sx={{ minWidth: 900 }}>
-          <TableHead sx={{ backgroundColor: "#F9FAFB" }}>
+          <TableHead sx={{ backgroundColor: "background.default" }}>
             <TableRow>
               <TableCell padding="checkbox" sx={{ pl: 2 }}>
                 <Checkbox
@@ -156,7 +156,7 @@ export const AltaUnicaTable: React.FC<AltaUnicaTableProps> = ({
                     key={row.id}
                     selected={isSelected}
                     sx={{
-                      "&:hover": { backgroundColor: "#F9FAFB" },
+                      "&:hover": { backgroundColor: "background.default" },
                       transition: "background-color 0.15s ease",
                     }}
                   >
@@ -254,7 +254,7 @@ export const AltaUnicaTable: React.FC<AltaUnicaTableProps> = ({
                           fontWeight: 600,
                           py: 0.4,
                           px: 1.5,
-                          "&:hover": { borderColor: "#9CA3AF", backgroundColor: "#F9FAFB" },
+                          "&:hover": { borderColor: "#9CA3AF", backgroundColor: "background.default" },
                           "&:disabled": { borderColor: "#E5E7EB", color: "#D1D5DB" },
                         }}
                       >
@@ -275,7 +275,7 @@ export const AltaUnicaTable: React.FC<AltaUnicaTableProps> = ({
                           fontWeight: 600,
                           py: 0.4,
                           px: 1.5,
-                          "&:hover": { borderColor: "#9CA3AF", backgroundColor: "#F9FAFB" },
+                          "&:hover": { borderColor: "#9CA3AF", backgroundColor: "background.default" },
                         }}
                       >
                         Siguiente

@@ -7,6 +7,7 @@ export interface PeriodoInscripcion {
   estatusPeriodo: string; // Select "Estatus del periodo" + badge verde    
   fechaCreacion?: string;      // Icono calendario "Creación" (ej. "2025-09-26")  
   enabled?: boolean;             // Indica si el periodo está habilitado o no
+  idEstatusPeriodo?: number;   // Select "Estatus del periodo" + badge verde
 }
 
 export interface PeriodoInscripcionPayload {

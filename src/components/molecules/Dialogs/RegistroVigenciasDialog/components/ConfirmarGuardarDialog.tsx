@@ -101,7 +101,7 @@ export const ConfirmarGuardarDialog: React.FC<ConfirmarGuardarDialogProps> = ({
                 px: 2.5,
                 "&:hover": {
                   borderColor: "#D1D5DB",
-                  backgroundColor: "#F9FAFB",
+                  backgroundColor: "background.default",
                 },
               }}
             >

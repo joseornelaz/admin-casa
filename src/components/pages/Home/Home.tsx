@@ -28,7 +28,7 @@ export const Home: React.FC = () => {
   return (
     <Box
       sx={{
-        backgroundColor: "#F9FAFB",
+        backgroundColor: "background.default",
         minHeight: "100vh",
         // p: { xs: 2, md: 4 },
         width: "100%",

@@ -472,7 +472,7 @@ export const GrupoEditForm: React.FC<GrupoEditFormProps> = ({
               py: 0.8,
               boxShadow: "0 1px 2px 0 rgba(0, 0, 0, 0.05)",
               "&:hover": {
-                backgroundColor: "#F9FAFB",
+                backgroundColor: "background.default",
                 borderColor: "#9CA3AF",
               },
             }}

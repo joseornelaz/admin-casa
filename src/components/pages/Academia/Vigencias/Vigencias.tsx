@@ -8,16 +8,14 @@ import {
   Chip,
   Menu,
   MenuItem,
-  useTheme
+  Divider,
 } from "@mui/material";
 import FormatListBulletedIcon from "@mui/icons-material/FormatListBulleted";
 import GridViewOutlinedIcon from "@mui/icons-material/GridViewOutlined";
 import PersonOutlinedIcon from "@mui/icons-material/PersonOutlined";
 import OutlinedFlagIcon from "@mui/icons-material/OutlinedFlag";
-import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
 import CalendarTodayOutlinedIcon from "@mui/icons-material/CalendarTodayOutlined";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
-import ChevronRightOutlinedIcon from "@mui/icons-material/ChevronRightOutlined";
 import CloseIcon from "@mui/icons-material/Close";
 import AddOutlinedIcon from "@mui/icons-material/AddOutlined";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
@@ -29,6 +27,7 @@ import { EmptyState } from "../../../molecules/EmptyState/EmptyState";
 import { RegistroVigenciasDialog } from "../../../molecules/Dialogs/RegistroVigenciasDialog/RegistroVigenciasDialog";
 import { EditarVigenciasDialog } from "../../../molecules/Dialogs/EditarVigenciasDialog";
 import { AppRoutingPaths } from "@constants";
+import { GetMaterias } from "../../../../services/MateriasService";
 
 export interface VigenciaItemData {
   id: number;
@@ -41,6 +40,9 @@ export interface VigenciaItemData {
   author?: string;
   assignedGroups: number;
   creationDate?: string;
+  createdBy?: string;
+  updatedBy?: string;
+  updatedAt?: string;
   startDate: string;
   endDate: string;
   tipoVigencia: "NORMAL" | "PRUEBA";
@@ -58,9 +60,12 @@ const mockVigencias: VigenciaItemData[] = [
     generation: "Coppel 2022",
     author: "Cecilia Fornari",
     assignedGroups: 3,
-    creationDate: "26 sep 2025",
-    startDate: "1 Sep 2025",
-    endDate: "30 Sep 2025",
+    creationDate: "26 jun 2026",
+    createdBy: "Administrador Cecilia Fornari",
+    updatedBy: "Ana Belén Ávila",
+    updatedAt: "1 jul 2026, 11:20 a. m.",
+    startDate: "9 Jun 2026",
+    endDate: "8 Jul 2026",
     tipoVigencia: "NORMAL",
     estatus: "ACTIVA",
   },
@@ -75,6 +80,9 @@ const mockVigencias: VigenciaItemData[] = [
     author: "Cynthia Cuevas",
     assignedGroups: 1,
     creationDate: "28 sep 2025",
+    createdBy: "Administrador Cynthia Cuevas",
+    updatedBy: "Ana Belén Ávila",
+    updatedAt: "30 sep 2025, 04:15 p. m.",
     startDate: "1 Oct 2025",
     endDate: "30 Oct 2025",
     tipoVigencia: "PRUEBA",
@@ -83,7 +91,6 @@ const mockVigencias: VigenciaItemData[] = [
 ];
 
 const Vigencias: React.FC = () => {
-  const theme = useTheme();
   const navigate = useNavigate();
 
   const [isOpenRegistrar, setIsOpenRegistrar] = useState(false);
@@ -94,6 +101,10 @@ const Vigencias: React.FC = () => {
   const [activeFilters, setActiveFilters] = useState<string[]>(["Activas", "Habilitadas"]);
   const [filterMenuAnchor, setFilterMenuAnchor] = useState<null | HTMLElement>(null);
 
+  const { data: materiasData } = GetMaterias({
+      enabled: true,
+  });
+    
   const handleOpenFilterMenu = (event: React.MouseEvent<HTMLButtonElement>) => {
     setFilterMenuAnchor(event.currentTarget);
   };
@@ -136,6 +147,272 @@ const Vigencias: React.FC = () => {
 
   const availableFilterOptions = ["Normal", "Activas", "Habilitadas", "Pruebas"];
 
+  const renderVigenciaCard = (item: VigenciaItemData, isGrid = false) => {
+    const isAmber = item.colorVariant === "amber";
+    return (
+      <Box
+        sx={{
+          backgroundColor: "#FFFFFF",
+          border: "1px solid #E5E7EB",
+          borderRadius: "12px",
+          p: isGrid ? "20px" : "20px 24px",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          gap: "10px",
+          height: isGrid ? "100%" : "auto",
+          transition: "box-shadow 0.2s ease",
+          "&:hover": {
+            boxShadow: "0px 4px 12px rgba(0, 0, 0, 0.05)",
+          },
+        }}
+      >
+        <Box sx={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+          {/* Top Row: Code Tag + Status Badges */}
+          <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 1 }}>
+            <Box
+              sx={{
+                backgroundColor: isAmber ? "#FEF3C7" : "#EFF6FF",
+                color: isAmber ? "#D97706" : "#2563EB",
+                border: `1px solid ${isAmber ? "#FCD34D" : "#BFDBFE"}`,
+                fontSize: "11px",
+                fontWeight: 700,
+                textTransform: "uppercase",
+                letterSpacing: "0.5px",
+                px: 1.25,
+                py: 0.35,
+                borderRadius: "6px",
+              }}
+            >
+              {item.idCode}
+            </Box>
+
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+              <Box
+                sx={{
+                  backgroundColor: "#F3F4F6",
+                  color: "#4B5563",
+                  fontSize: "11px",
+                  fontWeight: 600,
+                  px: 1,
+                  py: 0.35,
+                  borderRadius: "4px",
+                  letterSpacing: "0.5px",
+                }}
+              >
+                {item.tipoVigencia}
+              </Box>
+              <Box
+                sx={{
+                  backgroundColor: "#F0FDF4",
+                  color: "#16A34A",
+                  fontSize: "11px",
+                  fontWeight: 700,
+                  px: 1.25,
+                  py: 0.35,
+                  borderRadius: "9999px",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "6px",
+                }}
+              >
+                <Box
+                  component="span"
+                  sx={{
+                    width: 6,
+                    height: 6,
+                    borderRadius: "50%",
+                    backgroundColor: "#16A34A",
+                  }}
+                />
+                {item.estatus}
+              </Box>
+            </Box>
+          </Box>
+
+          {/* Title */}
+          <Typography
+            sx={{
+              fontWeight: 700,
+              fontSize: "1.05rem",
+              color: "#111827",
+              lineHeight: 1.3,
+            }}
+          >
+            {item.nombre}
+          </Typography>
+
+          {/* Institution / Program / Generation Subtitle */}
+          <Box sx={{ display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }}>
+            <Typography
+              sx={{
+                color: isAmber ? "#D97706" : "#2563EB",
+                fontWeight: 600,
+                fontSize: "13px",
+                cursor: "pointer",
+                "&:hover": { textDecoration: "underline" },
+              }}
+            >
+              {item.institution}
+            </Typography>
+            <Typography sx={{ color: "#9CA3AF", fontSize: "13px" }}>·</Typography>
+            <Typography sx={{ color: "#6B7280", fontSize: "13px" }}>{item.program}</Typography>
+            <Typography sx={{ color: "#9CA3AF", fontSize: "13px" }}>·</Typography>
+            <Typography sx={{ color: "#6B7280", fontSize: "13px" }}>{item.generation}</Typography>
+          </Box>
+
+          {/* Meta Line: TUTOR + Grupos asignados */}
+          <Divider sx={{ borderColor: "#F3F4F6", my: 0.5 }} />
+
+          <Box sx={{ display: "flex", alignItems: "center", gap: "18px", flexWrap: "wrap" }}>
+            {item.author && (
+              <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
+                <Typography
+                  sx={{
+                    fontSize: "11px",
+                    fontWeight: 700,
+                    color: "#6B7280",
+                    letterSpacing: "0.5px",
+                    textTransform: "uppercase",
+                  }}
+                >
+                  TUTOR
+                </Typography>
+                <PersonOutlinedIcon sx={{ fontSize: 15, color: "#6B7280" }} />
+                <Typography sx={{ fontSize: "13px", fontWeight: 500, color: "#111827" }}>
+                  {item.author}
+                </Typography>
+              </Box>
+            )}
+            <Box sx={{ display: "flex", alignItems: "center", gap: 0.75, color: "#6B7280" }}>
+              <OutlinedFlagIcon sx={{ fontSize: 15 }} />
+              <Typography sx={{ fontSize: "13px", color: "#6B7280" }}>
+                {item.assignedGroups}{" "}
+                {item.assignedGroups === 1 ? "grupo asignado" : "grupos asignados"}
+              </Typography>
+            </Box>
+          </Box>
+
+          {/* Audit Info Box: Creada por / Última modificación */}
+          {(item.createdBy || item.creationDate || item.updatedBy) && (
+            <Box
+              sx={{
+                backgroundColor: "#FAFAFA",
+                border: "1px solid #E5E7EB",
+                borderRadius: "10px",
+                px: 2,
+                py: 1.25,
+                mt: 0.25,
+                display: "flex",
+                flexDirection: "column",
+                gap: 0.5,
+              }}
+            >
+              {(item.createdBy || item.creationDate) && (
+                <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
+                  <PersonOutlinedIcon sx={{ fontSize: 14, color: "#9CA3AF" }} />
+                  <Typography sx={{ fontSize: "12.5px", color: "#6B7280" }}>
+                    Creada por{" "}
+                    <Box component="span" sx={{ fontWeight: 600, color: "#374151" }}>
+                      {item.createdBy || item.author || "Administrador"}
+                    </Box>
+                    {item.creationDate ? ` · ${item.creationDate}` : ""}
+                  </Typography>
+                </Box>
+              )}
+              {item.updatedBy && (
+                <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
+                  <EditOutlinedIcon sx={{ fontSize: 14, color: "#9CA3AF" }} />
+                  <Typography sx={{ fontSize: "12.5px", color: "#6B7280" }}>
+                    Última modificación por{" "}
+                    <Box component="span" sx={{ fontWeight: 600, color: "#374151" }}>
+                      {item.updatedBy}
+                    </Box>
+                    {item.updatedAt ? ` · ${item.updatedAt}` : ""}
+                  </Typography>
+                </Box>
+              )}
+            </Box>
+          )}
+        </Box>
+
+        {/* Bottom Row: Date Pill + Action Buttons */}
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: 1,
+            mt: 0.5,
+            pt: 0.5,
+          }}
+        >
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: 1,
+              backgroundColor: "#FAFAFA",
+              border: "1px solid #E5E7EB",
+              borderRadius: "8px",
+              px: 1.5,
+              py: 0.65,
+            }}
+          >
+            <CalendarTodayOutlinedIcon sx={{ fontSize: 14, color: "#6B7280" }} />
+            <Typography sx={{ fontSize: "12.5px", fontWeight: 500, color: "#374151" }}>
+              {item.startDate}
+            </Typography>
+            <Typography sx={{ fontSize: "12px", color: "#9CA3AF" }}>&gt;</Typography>
+            <Typography sx={{ fontSize: "12.5px", fontWeight: 500, color: "#374151" }}>
+              {item.endDate}
+            </Typography>
+          </Box>
+
+          <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+            <Button
+              variant="outlined"
+              onClick={() => handleDetails(item)}
+              sx={{
+                textTransform: "none",
+                color: "#374151",
+                borderColor: "#E5E7EB",
+                fontWeight: 500,
+                fontSize: "13px",
+                height: 36,
+                borderRadius: "8px",
+                px: 2,
+                "&:hover": {
+                  borderColor: "#D1D5DB",
+                  backgroundColor: "background.default",
+                },
+              }}
+            >
+              Ver detalles
+            </Button>
+            <IconButton
+              onClick={() => handleEdit(item)}
+              sx={{
+                border: "1px solid #E5E7EB",
+                borderRadius: "8px",
+                width: 36,
+                height: 36,
+                color: "#4B5563",
+                "&:hover": {
+                  borderColor: "#D1D5DB",
+                  backgroundColor: "background.default",
+                },
+              }}
+            >
+              <EditOutlinedIcon sx={{ fontSize: 16 }} />
+            </IconButton>
+          </Box>
+        </Box>
+      </Box>
+    );
+  };
+
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: "20px" }}>
       {/* Title Header and Create Button */}
@@ -149,9 +426,6 @@ const Vigencias: React.FC = () => {
           onClick={() => setIsOpenRegistrar(true)}
           startIcon={<AddOutlinedIcon />}
           sx={{
-            backgroundColor: theme.palette.primary.main,
-            textTransform: "none",
-            borderRadius: "8px",
             fontWeight: 600,
             px: 2.5,
             py: 1,
@@ -314,356 +588,20 @@ const Vigencias: React.FC = () => {
       ) : viewMode === "list" ? (
         /* LIST VIEW */
         <Box sx={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-          {filteredItems.map((item) => {
-            const isAmber = item.colorVariant === "amber";
-            return (
-              <Box
-                key={item.id}
-                sx={{
-                  backgroundColor: "#FFFFFF",
-                  border: "1px solid #E5E7EB",
-                  borderRadius: "12px",
-                  p: "20px 24px",
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "10px",
-                  transition: "box-shadow 0.2s ease",
-                  "&:hover": {
-                    boxShadow: "0px 4px 12px rgba(0, 0, 0, 0.05)",
-                  },
-                }}
-              >
-                {/* Top Row: Code Tag + Status Badges */}
-                <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <Box
-                    sx={{
-                      backgroundColor: isAmber ? "#FEF3C7" : "#EFF6FF",
-                      color: isAmber ? "#D97706" : "#2563EB",
-                      border: `1px solid ${isAmber ? "#FCD34D" : "#BFDBFE"}`,
-                      fontSize: "11px",
-                      fontWeight: 700,
-                      textTransform: "uppercase",
-                      letterSpacing: "0.5px",
-                      px: 1.25,
-                      py: 0.35,
-                      borderRadius: "6px",
-                    }}
-                  >
-                    {item.idCode}
-                  </Box>
-
-                  <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                    <Box
-                      sx={{
-                        backgroundColor: "#F3F4F6",
-                        color: "#4B5563",
-                        fontSize: "11px",
-                        fontWeight: 600,
-                        px: 1,
-                        py: 0.35,
-                        borderRadius: "4px",
-                        letterSpacing: "0.5px",
-                      }}
-                    >
-                      {item.tipoVigencia}
-                    </Box>
-                    <Box
-                      sx={{
-                        backgroundColor: "#F0FDF4",
-                        color: "#16A34A",
-                        fontSize: "11px",
-                        fontWeight: 700,
-                        px: 1.25,
-                        py: 0.35,
-                        borderRadius: "9999px",
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "6px",
-                      }}
-                    >
-                      <Box
-                        component="span"
-                        sx={{
-                          width: 6,
-                          height: 6,
-                          borderRadius: "50%",
-                          backgroundColor: "#16A34A",
-                        }}
-                      />
-                      {item.estatus}
-                    </Box>
-                  </Box>
-                </Box>
-
-                {/* Title */}
-                <Typography
-                  sx={{
-                    fontWeight: 700,
-                    fontSize: "1.05rem",
-                    color: "#111827",
-                    lineHeight: 1.3,
-                  }}
-                >
-                  {item.nombre}
-                </Typography>
-
-                {/* Institution / Program / Generation Subtitle */}
-                <Box sx={{ display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }}>
-                  <Typography
-                    sx={{
-                      color: isAmber ? "#D97706" : "#2563EB",
-                      fontWeight: 600,
-                      fontSize: "13px",
-                      cursor: "pointer",
-                      "&:hover": { textDecoration: "underline" },
-                    }}
-                  >
-                    {item.institution}
-                  </Typography>
-                  <Typography sx={{ color: "#9CA3AF", fontSize: "13px" }}>·</Typography>
-                  <Typography sx={{ color: "#6B7280", fontSize: "13px" }}>{item.program}</Typography>
-                  <Typography sx={{ color: "#9CA3AF", fontSize: "13px" }}>·</Typography>
-                  <Typography sx={{ color: "#6B7280", fontSize: "13px" }}>{item.generation}</Typography>
-                </Box>
-
-                {/* Meta Line: Author, Assigned Groups, Creation Date */}
-                <Box sx={{ display: "flex", alignItems: "center", gap: "20px", flexWrap: "wrap", mt: 0.5 }}>
-                  {item.author && (
-                    <Box sx={{ display: "flex", alignItems: "center", gap: 0.75, color: "#6B7280", fontSize: "13px" }}>
-                      <PersonOutlinedIcon sx={{ fontSize: 16 }} />
-                      <Typography sx={{ fontSize: "13px", color: "#6B7280" }}>{item.author}</Typography>
-                    </Box>
-                  )}
-                  <Box sx={{ display: "flex", alignItems: "center", gap: 0.75, color: "#6B7280", fontSize: "13px" }}>
-                    <OutlinedFlagIcon sx={{ fontSize: 16 }} />
-                    <Typography sx={{ fontSize: "13px", color: "#6B7280" }}>
-                      {item.assignedGroups} {item.assignedGroups === 1 ? "grupo asignado" : "grupos asignados"}
-                    </Typography>
-                  </Box>
-                  {item.creationDate && (
-                    <Box sx={{ display: "flex", alignItems: "center", gap: 0.75, color: "#6B7280", fontSize: "13px" }}>
-                      <CalendarTodayOutlinedIcon sx={{ fontSize: 16 }} />
-                      <Typography sx={{ fontSize: "13px", color: "#6B7280" }}>
-                        Creación: {item.creationDate}
-                      </Typography>
-                    </Box>
-                  )}
-                </Box>
-
-                {/* Bottom Row: Date Pill + Action Buttons */}
-                <Box
-                  sx={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    mt: 1,
-                    pt: 0.5,
-                  }}
-                >
-                  <Box
-                    sx={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 1,
-                      backgroundColor: "#F9FAFB",
-                      border: "1px solid #E5E7EB",
-                      borderRadius: "8px",
-                      px: 1.5,
-                      py: 0.75,
-                    }}
-                  >
-                    <CalendarMonthOutlinedIcon sx={{ fontSize: 16, color: "#6B7280" }} />
-                    <Typography sx={{ fontSize: "13px", fontWeight: 500, color: "#374151" }}>
-                      {item.startDate}
-                    </Typography>
-                    <Typography sx={{ fontSize: "12px", color: "#9CA3AF" }}>&gt;</Typography>
-                    <Typography sx={{ fontSize: "13px", fontWeight: 500, color: "#374151" }}>
-                      {item.endDate}
-                    </Typography>
-                  </Box>
-
-                  <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                    <Button
-                      variant="outlined"
-                      onClick={() => handleDetails(item)}
-                      sx={{
-                        textTransform: "none",
-                        color: "#374151",
-                        borderColor: "#D1D5DB",
-                        fontWeight: 600,
-                        fontSize: "13px",
-                        height: 36,
-                        borderRadius: "8px",
-                        px: 2,
-                        "&:hover": {
-                          borderColor: "#9CA3AF",
-                          backgroundColor: "#F9FAFB",
-                        },
-                      }}
-                    >
-                      Ver detalles
-                    </Button>
-                    <IconButton
-                      onClick={() => handleEdit(item)}
-                      sx={{
-                        border: "1px solid #D1D5DB",
-                        borderRadius: "8px",
-                        width: 36,
-                        height: 36,
-                        color: "#374151",
-                        "&:hover": {
-                          borderColor: "#9CA3AF",
-                          backgroundColor: "#F9FAFB",
-                        },
-                      }}
-                    >
-                      <EditOutlinedIcon sx={{ fontSize: 18 }} />
-                    </IconButton>
-                  </Box>
-                </Box>
-              </Box>
-            );
-          })}
+          {filteredItems.map((item) => (
+            <React.Fragment key={item.id}>
+              {renderVigenciaCard(item, false)}
+            </React.Fragment>
+          ))}
         </Box>
       ) : (
         /* GRID VIEW */
         <Grid container spacing={2}>
-          {filteredItems.map((item) => {
-            const isAmber = item.colorVariant === "amber";
-            return (
-              <Grid key={item.id} size={{ xs: 12, md: 6 }}>
-                <Box
-                  sx={{
-                    backgroundColor: "#FFFFFF",
-                    border: "1px solid #E5E7EB",
-                    borderRadius: "12px",
-                    p: "20px",
-                    display: "flex",
-                    flexDirection: "column",
-                    justifyContent: "space-between",
-                    height: "100%",
-                    transition: "box-shadow 0.2s ease",
-                    "&:hover": {
-                      boxShadow: "0px 4px 12px rgba(0, 0, 0, 0.05)",
-                    },
-                  }}
-                >
-                  <Box>
-                    {/* Top Row: Code Tag + Status Badge */}
-                    <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                      <Box
-                        sx={{
-                          backgroundColor: isAmber ? "#FEF3C7" : "#EFF6FF",
-                          color: isAmber ? "#D97706" : "#2563EB",
-                          border: `1px solid ${isAmber ? "#FCD34D" : "#BFDBFE"}`,
-                          fontSize: "11px",
-                          fontWeight: 700,
-                          textTransform: "uppercase",
-                          letterSpacing: "0.5px",
-                          px: 1.25,
-                          py: 0.35,
-                          borderRadius: "6px",
-                        }}
-                      >
-                        {item.idCode}
-                      </Box>
-                      <Box
-                        sx={{
-                          backgroundColor: "#F0FDF4",
-                          color: "#16A34A",
-                          fontSize: "11px",
-                          fontWeight: 700,
-                          px: 1.25,
-                          py: 0.35,
-                          borderRadius: "9999px",
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "6px",
-                        }}
-                      >
-                        <Box
-                          component="span"
-                          sx={{
-                            width: 6,
-                            height: 6,
-                            borderRadius: "50%",
-                            backgroundColor: "#16A34A",
-                          }}
-                        />
-                        {item.estatus}
-                      </Box>
-                    </Box>
-
-                    {/* Title */}
-                    <Typography
-                      sx={{
-                        fontWeight: 700,
-                        fontSize: "0.95rem",
-                        color: "#111827",
-                        lineHeight: 1.3,
-                        mt: 1.5,
-                        mb: 0.5,
-                      }}
-                    >
-                      {item.nombre}
-                    </Typography>
-
-                    {/* Institution / Program Subtitle */}
-                    <Box sx={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                      <Typography
-                        sx={{
-                          color: isAmber ? "#D97706" : "#2563EB",
-                          fontWeight: 600,
-                          fontSize: "13px",
-                          cursor: "pointer",
-                          "&:hover": { textDecoration: "underline" },
-                        }}
-                      >
-                        {item.institution}
-                      </Typography>
-                      <Typography sx={{ color: "#9CA3AF", fontSize: "13px" }}>·</Typography>
-                      <Typography sx={{ color: "#6B7280", fontSize: "13px" }}>{item.program}</Typography>
-                    </Box>
-
-                    {/* Meta: Assigned Groups */}
-                    <Box sx={{ display: "flex", alignItems: "center", gap: 0.75, color: "#6B7280", mt: 1.5, mb: 2 }}>
-                      <OutlinedFlagIcon sx={{ fontSize: 16 }} />
-                      <Typography sx={{ fontSize: "13px", color: "#6B7280" }}>
-                        {item.assignedGroups} {item.assignedGroups === 1 ? "grupo asignado" : "grupos asignados"}
-                      </Typography>
-                    </Box>
-                  </Box>
-
-                  {/* Full Width Action Button */}
-                  <Button
-                    fullWidth
-                    variant="outlined"
-                    onClick={() => handleDetails(item)}
-                    sx={{
-                      textTransform: "none",
-                      color: "#4B5563",
-                      borderColor: "#E5E7EB",
-                      fontWeight: 500,
-                      fontSize: "13px",
-                      py: 1,
-                      borderRadius: "8px",
-                      display: "flex",
-                      justifyContent: "center",
-                      alignItems: "center",
-                      gap: 0.5,
-                      "&:hover": {
-                        backgroundColor: "#F9FAFB",
-                        borderColor: "#D1D5DB",
-                      },
-                    }}
-                  >
-                    Ver detalles
-                    <ChevronRightOutlinedIcon sx={{ fontSize: 18, color: "#6B7280" }} />
-                  </Button>
-                </Box>
-              </Grid>
-            );
-          })}
+          {filteredItems.map((item) => (
+            <Grid key={item.id} size={{ xs: 12, md: 6 }}>
+              {renderVigenciaCard(item, true)}
+            </Grid>
+          ))}
         </Grid>
       )}
 
@@ -678,6 +616,7 @@ const Vigencias: React.FC = () => {
         isOpen={isOpenEdit}
         idVigencia={selectedEditId}
         close={() => setIsOpenEdit(false)}
+        materias={materiasData || []}
       />
     </Box>
   );

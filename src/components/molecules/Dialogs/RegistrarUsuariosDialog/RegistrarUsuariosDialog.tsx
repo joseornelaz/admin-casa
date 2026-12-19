@@ -301,7 +301,7 @@ function SegmentedControl<T extends string>({
                     : "#EEF2FF"
                   : isFilled
                     ? "rgba(255, 255, 255, 0.55)"
-                    : "#F9FAFB",
+                    : "#F4F3F0",
               },
             }}
           >
@@ -474,7 +474,7 @@ const StepRoles: React.FC<StepRolesProps> = ({ form, update, togglePermiso }) =>
                 fontSize: "0.8rem",
                 "& .MuiChip-label": { px: 1.6 },
                 "&:hover": {
-                  backgroundColor: selected ? "#E0E7FF" : "#F9FAFB",
+                  backgroundColor: selected ? "#E0E7FF" : "#F4F3F0",
                 },
               }}
             />

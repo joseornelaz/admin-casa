@@ -10,11 +10,11 @@ import {
   MenuItem,
   Drawer,
   AvatarGroup,
-  Avatar
+  Avatar,
+  Divider
 } from "@mui/material";
 import PersonOutlinedIcon from "@mui/icons-material/PersonOutlined";
 import OutlinedFlagIcon from "@mui/icons-material/OutlinedFlag";
-import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
 import CalendarTodayOutlinedIcon from "@mui/icons-material/CalendarTodayOutlined";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import ChevronRightOutlinedIcon from "@mui/icons-material/ChevronRightOutlined";
@@ -43,6 +43,7 @@ interface GrupoItemData {
   tipoGrupo: string;
   estatus: string;
   initials: string[];
+  updatedAt?: string;
 }
 
 const mockGruposData: GrupoItemData[] = [
@@ -53,11 +54,12 @@ const mockGruposData: GrupoItemData[] = [
     nombre: "Diseño de Interfaces I GRUPO A",
     institution: "Coppel",
     program: "Prepa Coppel",
-    tutor: "Fátima Fernández de Lara ...",
+    tutor: "Fátima Fernández de Lara Barrón",
     alumnosCount: 28,
     tipoGrupo: "NORMAL",
     estatus: "ACTIVO",
     initials: ["CL", "MV", "RE"],
+    updatedAt: "30 jun 2026, 4:12 p. m.",
   },
   {
     id: 2,
@@ -66,11 +68,12 @@ const mockGruposData: GrupoItemData[] = [
     nombre: "Diseño de Interfaces I GRUPO B",
     institution: "AG College",
     program: "Prepa Coppel",
-    tutor: "Fátima Fernández de Lara ...",
+    tutor: "Fátima Fernández de Lara Barrón",
     alumnosCount: 32,
     tipoGrupo: "NORMAL",
     estatus: "ACTIVO",
     initials: ["IN", "AR", "LR"],
+    updatedAt: "30 jun 2026, 4:12 p. m.",
   },
   {
     id: 3,
@@ -79,11 +82,12 @@ const mockGruposData: GrupoItemData[] = [
     nombre: "Diseño de Interfaces I GRUPO C",
     institution: "AG College",
     program: "Prepa Coppel",
-    tutor: "Fátima Fernández de Lara ...",
+    tutor: "Fátima Fernández de Lara Barrón",
     alumnosCount: 24,
     tipoGrupo: "NORMAL",
     estatus: "ACTIVO",
     initials: ["LM", "CM", "EV"],
+    updatedAt: "30 jun 2026, 4:12 p. m.",
   },
 ];
 
@@ -94,7 +98,7 @@ const VigenciasDetalles: React.FC = () => {
   const [isOpenEditVigencia, setIsOpenEditVigencia] = useState(false);
   const [isOpenCrearGrupo, setIsOpenCrearGrupo] = useState(false);
   const [isOpenDrawerGrupo, setIsOpenDrawerGrupo] = useState(false);
-  const [, setSelectedGrupo] = useState<GrupoItemData | null>(null);
+  // const [, setSelectedGrupo] = useState<GrupoItemData | null>(null);
 
   const [activeFilters, setActiveFilters] = useState<string[]>(["Coppel"]);
   const [filterMenuAnchor, setFilterMenuAnchor] = useState<null | HTMLElement>(null);
@@ -112,8 +116,7 @@ const VigenciasDetalles: React.FC = () => {
   };
 
   const handleOpenGrupoEdit = (grupo: GrupoItemData) => {
-    setSelectedGrupo(grupo);
-    setIsOpenDrawerGrupo(true);
+    navigate(AppRoutingPaths.EDITAR_GRUPO.replace(":id", String(grupo.id)));
   };
 
   return (
@@ -151,10 +154,10 @@ const VigenciasDetalles: React.FC = () => {
           backgroundColor: "#FFFFFF",
           border: "1px solid #E5E7EB",
           borderRadius: "12px",
-          p: "24px",
+          p: "20px 24px",
           display: "flex",
           flexDirection: "column",
-          gap: "16px",
+          gap: "12px",
         }}
       >
         {/* Top Bar: Code Tag + Status Badges + Edit Button */}
@@ -222,18 +225,18 @@ const VigenciasDetalles: React.FC = () => {
           <IconButton
             onClick={() => setIsOpenEditVigencia(true)}
             sx={{
-              border: "1px solid #D1D5DB",
+              border: "1px solid #E5E7EB",
               borderRadius: "8px",
-              width: 36,
-              height: 36,
-              color: "#374151",
+              width: 34,
+              height: 34,
+              color: "#4B5563",
               "&:hover": {
-                borderColor: "#9CA3AF",
-                backgroundColor: "#F9FAFB",
+                borderColor: "#D1D5DB",
+                backgroundColor: "background.default",
               },
             }}
           >
-            <EditOutlinedIcon sx={{ fontSize: 18 }} />
+            <EditOutlinedIcon sx={{ fontSize: 16 }} />
           </IconButton>
         </Box>
 
@@ -241,12 +244,12 @@ const VigenciasDetalles: React.FC = () => {
         <Typography
           sx={{
             fontWeight: 700,
-            fontSize: "1.15rem",
+            fontSize: "1.08rem",
             color: "#111827",
             lineHeight: 1.3,
           }}
         >
-          Diseño de Interfaces I IDS COPPEL C2 – Sep 25
+          Diseño de Interfaces I IDS COPPEL C2 - Sep 25
         </Typography>
 
         {/* Subtitle / Institution line */}
@@ -268,20 +271,66 @@ const VigenciasDetalles: React.FC = () => {
           <Typography sx={{ color: "#6B7280", fontSize: "13px" }}>Coppel 2022</Typography>
         </Box>
 
-        {/* Meta Line: Author, Assigned Groups, Creation Date */}
-        <Box sx={{ display: "flex", alignItems: "center", gap: "20px", flexWrap: "wrap", my: 0.5 }}>
-          <Box sx={{ display: "flex", alignItems: "center", gap: 0.75, color: "#6B7280" }}>
-            <PersonOutlinedIcon sx={{ fontSize: 16 }} />
-            <Typography sx={{ fontSize: "13px", color: "#6B7280" }}>Cecilia Fornari</Typography>
+        <Divider sx={{ borderColor: "#F3F4F6", my: 0.25 }} />
+
+        {/* Meta Line: TUTOR + Grupos asignados */}
+        <Box sx={{ display: "flex", alignItems: "center", gap: "18px", flexWrap: "wrap" }}>
+          <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
+            <Typography
+              sx={{
+                fontSize: "11px",
+                fontWeight: 700,
+                color: "#6B7280",
+                letterSpacing: "0.5px",
+                textTransform: "uppercase",
+              }}
+            >
+              TUTOR
+            </Typography>
+            <PersonOutlinedIcon sx={{ fontSize: 15, color: "#6B7280" }} />
+            <Typography sx={{ fontSize: "13px", fontWeight: 500, color: "#111827" }}>
+              Cecilia Fornari
+            </Typography>
           </Box>
           <Box sx={{ display: "flex", alignItems: "center", gap: 0.75, color: "#6B7280" }}>
-            <OutlinedFlagIcon sx={{ fontSize: 16 }} />
-            <Typography sx={{ fontSize: "13px", color: "#6B7280" }}>3 grupos asignados</Typography>
-          </Box>
-          <Box sx={{ display: "flex", alignItems: "center", gap: 0.75, color: "#6B7280" }}>
-            <CalendarTodayOutlinedIcon sx={{ fontSize: 16 }} />
+            <OutlinedFlagIcon sx={{ fontSize: 15 }} />
             <Typography sx={{ fontSize: "13px", color: "#6B7280" }}>
-              Creación: 26 sep 2025
+              3 grupos asignados
+            </Typography>
+          </Box>
+        </Box>
+
+        {/* Audit Info Box: Creada por / Última modificación */}
+        <Box
+          sx={{
+            backgroundColor: "#FAFAFA",
+            border: "1px solid #E5E7EB",
+            borderRadius: "10px",
+            px: 2,
+            py: 1.25,
+            display: "flex",
+            flexDirection: "column",
+            gap: 0.5,
+          }}
+        >
+          <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
+            <PersonOutlinedIcon sx={{ fontSize: 14, color: "#9CA3AF" }} />
+            <Typography sx={{ fontSize: "12.5px", color: "#6B7280" }}>
+              Creada por{" "}
+              <Box component="span" sx={{ fontWeight: 600, color: "#374151" }}>
+                Administrador Cecilia Fornari
+              </Box>
+              {" · 4 jul 2026"}
+            </Typography>
+          </Box>
+          <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
+            <EditOutlinedIcon sx={{ fontSize: 14, color: "#9CA3AF" }} />
+            <Typography sx={{ fontSize: "12.5px", color: "#6B7280" }}>
+              Última modificación por{" "}
+              <Box component="span" sx={{ fontWeight: 600, color: "#374151" }}>
+                Ana Belén Ávila
+              </Box>
+              {" · 1 jul 2026, 11:20 a. m."}
             </Typography>
           </Box>
         </Box>
@@ -289,84 +338,39 @@ const VigenciasDetalles: React.FC = () => {
         {/* Dates 4-Column Row with Vertical Dividers */}
         <Box
           sx={{
-            display: "flex",
-            alignItems: "center",
-            pt: 2,
-            mt: 1,
-            borderTop: "1px solid #E5E7EB",
-            flexWrap: { xs: "wrap", md: "nowrap" },
+            display: "grid",
+            gridTemplateColumns: { xs: "1fr 1fr", md: "repeat(4, 1fr)" },
             gap: { xs: 2, md: 0 },
+            pt: 1.75,
+            mt: 0.25,
+            borderTop: "1px solid #F3F4F6",
           }}
         >
-          {/* Column 1 */}
-          <Box sx={{ flex: 1, pr: { md: 2.5 } }}>
-            <Typography sx={{ fontSize: "12px", color: "#6B7280", fontWeight: 500, mb: 0.5 }}>
-              Fecha inicio de Asesor
-            </Typography>
-            <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
-              <CalendarMonthOutlinedIcon sx={{ fontSize: 16, color: "#6B7280" }} />
-              <Typography sx={{ fontSize: "13px", fontWeight: 600, color: "#374151" }}>
-                24/Septiembre/2025
+          {[
+            { label: "Fecha inicio de Asesor", date: "9 jun 2026" },
+            { label: "Fecha límite de carga", date: "2 jul 2026" },
+            { label: "Fecha de inicio del alumno", date: "16 jun 2026" },
+            { label: "Fecha fin del curso", date: "19 sep 2026" },
+          ].map((col, idx) => (
+            <Box
+              key={col.label}
+              sx={{
+                pl: idx > 0 ? { md: 2.5 } : 0,
+                pr: idx < 3 ? { md: 2.5 } : 0,
+                borderLeft: idx > 0 ? { md: "1px solid #E5E7EB" } : "none",
+              }}
+            >
+              <Typography sx={{ fontSize: "12px", color: "#6B7280", fontWeight: 500, mb: 0.5 }}>
+                {col.label}
               </Typography>
+              <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
+                <CalendarTodayOutlinedIcon sx={{ fontSize: 14, color: "#6B7280" }} />
+                <Typography sx={{ fontSize: "13px", fontWeight: 600, color: "#111827" }}>
+                  {col.date}
+                </Typography>
+              </Box>
             </Box>
-          </Box>
-
-          {/* Column 2 */}
-          <Box
-            sx={{
-              flex: 1,
-              px: { md: 2.5 },
-              borderLeft: { md: "1px solid #E5E7EB" },
-            }}
-          >
-            <Typography sx={{ fontSize: "12px", color: "#6B7280", fontWeight: 500, mb: 0.5 }}>
-              Fecha Límite de carga
-            </Typography>
-            <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
-              <CalendarMonthOutlinedIcon sx={{ fontSize: 16, color: "#6B7280" }} />
-              <Typography sx={{ fontSize: "13px", fontWeight: 600, color: "#374151" }}>
-                24/Septiembre/2025
-              </Typography>
-            </Box>
-          </Box>
-
-          {/* Column 3 */}
-          <Box
-            sx={{
-              flex: 1,
-              px: { md: 2.5 },
-              borderLeft: { md: "1px solid #E5E7EB" },
-            }}
-          >
-            <Typography sx={{ fontSize: "12px", color: "#6B7280", fontWeight: 500, mb: 0.5 }}>
-              Fecha Inicio del Estudiante
-            </Typography>
-            <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
-              <CalendarMonthOutlinedIcon sx={{ fontSize: 16, color: "#6B7280" }} />
-              <Typography sx={{ fontSize: "13px", fontWeight: 600, color: "#374151" }}>
-                24/Septiembre/2025
-              </Typography>
-            </Box>
-          </Box>
-
-          {/* Column 4 */}
-          <Box
-            sx={{
-              flex: 1,
-              pl: { md: 2.5 },
-              borderLeft: { md: "1px solid #E5E7EB" },
-            }}
-          >
-            <Typography sx={{ fontSize: "12px", color: "#6B7280", fontWeight: 500, mb: 0.5 }}>
-              Fecha Fin del curso
-            </Typography>
-            <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
-              <CalendarMonthOutlinedIcon sx={{ fontSize: 16, color: "#6B7280" }} />
-              <Typography sx={{ fontSize: "13px", fontWeight: 600, color: "#374151" }}>
-                24/Septiembre/2025
-              </Typography>
-            </Box>
-          </Box>
+          ))}
         </Box>
       </Box>
 
@@ -784,7 +788,7 @@ const VigenciasDetalles: React.FC = () => {
                   {grupo.nombre}
                 </Typography>
 
-                {/* Institution / Program / Tutor Subtitle */}
+                {/* Institution / Program Subtitle */}
                 <Box sx={{ display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }}>
                   <Typography
                     sx={{
@@ -799,12 +803,37 @@ const VigenciasDetalles: React.FC = () => {
                   </Typography>
                   <Typography sx={{ color: "#9CA3AF", fontSize: "13px" }}>·</Typography>
                   <Typography sx={{ color: "#6B7280", fontSize: "13px" }}>{grupo.program}</Typography>
-                  <Typography sx={{ color: "#9CA3AF", fontSize: "13px" }}>·</Typography>
-                  <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, color: "#6B7280", fontSize: "13px" }}>
-                    <PersonOutlinedIcon sx={{ fontSize: 15 }} />
-                    <Typography sx={{ fontSize: "13px", color: "#6B7280" }}>{grupo.tutor}</Typography>
-                  </Box>
                 </Box>
+
+                {/* Tutor Row */}
+                <Box sx={{ display: "flex", alignItems: "center", gap: 0.75, mt: 0.25 }}>
+                  <Typography
+                    sx={{
+                      fontSize: "11px",
+                      fontWeight: 700,
+                      color: "#6B7280",
+                      letterSpacing: "0.5px",
+                      textTransform: "uppercase",
+                    }}
+                  >
+                    TUTOR
+                  </Typography>
+                  <Typography sx={{ fontSize: "13px", fontWeight: 500, color: "#111827" }}>
+                    {grupo.tutor}
+                  </Typography>
+                </Box>
+
+                {/* Last Modified Row */}
+                {grupo.updatedAt && (
+                  <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
+                    <EditOutlinedIcon sx={{ fontSize: 13, color: "#9CA3AF" }} />
+                    <Typography sx={{ fontSize: "12px", color: "#6B7280" }}>
+                      Última modificación · {grupo.updatedAt}
+                    </Typography>
+                  </Box>
+                )}
+
+                <Divider sx={{ borderColor: "#F3F4F6", my: 0.25 }} />
 
                 {/* Bottom Row: Stacked Avatars + "Ver detalle >" */}
                 <Box
@@ -812,8 +841,7 @@ const VigenciasDetalles: React.FC = () => {
                     display: "flex",
                     justifyContent: "space-between",
                     alignItems: "center",
-                    mt: 1,
-                    pt: 0.5,
+                    pt: 0.25,
                   }}
                 >
                   <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>

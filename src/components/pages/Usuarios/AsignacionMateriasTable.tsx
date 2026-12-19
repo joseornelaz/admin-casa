@@ -159,7 +159,7 @@ export const AsignacionMateriasTable: React.FC = () => {
           fontWeight: 500,
           px: 1.5,
           "&:hover": {
-            backgroundColor: "#F9FAFB",
+            backgroundColor: "background.default",
             borderColor: isAsignado ? "#D1D5DB" : "#1D4ED8",
             color: isAsignado ? "#111827" : "#1D4ED8",
           },
@@ -219,7 +219,7 @@ export const AsignacionMateriasTable: React.FC = () => {
         }}
       >
         <Table sx={{ minWidth: 900 }}>
-          <TableHead sx={{ backgroundColor: "#F9FAFB" }}>
+          <TableHead sx={{ backgroundColor: "background.default" }}>
             <TableRow>
               <TableCell sx={{ ...stylesHeaderCell, pl: 3 }}>
                 MATERIA
@@ -245,7 +245,7 @@ export const AsignacionMateriasTable: React.FC = () => {
                 key={row.id}
                 sx={{
                   transition: "background-color 0.15s ease",
-                  "&:hover": { backgroundColor: "#F9FAFB" },
+                  "&:hover": { backgroundColor: "background.default" },
                 }}
               >
                 <TableCell sx={{ py: 1.5, pl: 3, fontWeight: 500, color: "#111827", fontSize: "0.85rem" }}>

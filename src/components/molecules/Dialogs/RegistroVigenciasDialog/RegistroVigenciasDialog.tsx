@@ -7,9 +7,10 @@ import {
   Typography,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
+import dayjs from "dayjs";
 
 import { Dialog } from "../../../atoms/Dialog/Dialog";
 import { useNotification } from "../../../../providers/NotificationProvider";
@@ -29,36 +30,43 @@ import { VigenciasStepper } from "./components/VigenciasStepper";
 import { ImportExcelBanner } from "./components/ImportExcelBanner";
 import { ConfirmarGuardarDialog } from "./components/ConfirmarGuardarDialog";
 import { Step1Vigencia } from "./steps/Step1Vigencia";
-import { Step3Clases } from "./steps/Step3Clases";
+import { Step2Grupos } from "./steps/Step2Grupos";
+import { Step3Tutores } from "./steps/Step3Tutores";
+import { Step4Clases } from "./steps/Step4Clases";
 import { useAuth } from "../../../../context/AuthContext";
 
 const STEPS: StepItem[] = [
-  { id: 1, label: "Vigencia y Grupo" },
-  { id: 2, label: "Clases" },
+  { id: 1, label: "Vigencia" },
+  { id: 2, label: "Grupos" },
+  { id: 3, label: "Tutores" },
+  { id: 4, label: "Clases" },
 ];
 
-const defaultValues: RegistroVigenciaFormData = {
-  // Paso 1: Vigencia y Grupo
-  idMateria: 0,
-  fechaInicio: "",
-  fechaFin: "",
-
-  // Paso 1: Vigencia y Grupo
-  nombreGrupo: "",
-  descripcionGrupo: "",
-  tipoGrupo: 1,
-  tutor: 0,
-
-  // Paso 3: Clases
-  planEstudio: "",
-  servicio: "Video",
-  tituloClase: "",
-  linkAdmin: "",
-  linkTutoria: "",
-  descripcionClase: "",
-  tipoClase: "Ordinaria",
-  materiaClase: "",
-  gruposSeleccionados: [],
+const getDefaultValues = (): RegistroVigenciaFormData => {
+  const today = dayjs().format("YYYY-MM-DD");
+  const tomorrow = dayjs().add(1, "day").format("YYYY-MM-DD");
+  return {
+    idMateria: 0,
+    nombreVigencia: "",
+    tipoVigencia: 1,
+    cantidadGrupos: 1,
+    fechaInicio: today,
+    fechaFin: tomorrow,
+    fechaLimiteCarga: today,
+    grupos: [{ nombre: "", tutor: 0 }],
+    tutorGlobal: 0,
+    modoClases: "ahora",
+    clases: [
+      {
+        nombre: "",
+        enlaceTutoria: "",
+        fecha: today,
+        hora: "18:00",
+        descripcion: "",
+        grupos: [],
+      },
+    ],
+  };
 };
 
 export const RegistroVigenciasDialog: React.FC<VigenciaDialogProps> = ({
@@ -67,19 +75,16 @@ export const RegistroVigenciasDialog: React.FC<VigenciaDialogProps> = ({
   idVigencia,
 }) => {
   const { showNotification } = useNotification();
-  const { planEstudioSelected } = useAuth(); // Assuming you have an authentication hook for user info
+  const { planEstudioSelected } = useAuth();
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [isEditMode, setIsEditMode] = useState(false);
   const [currentStep, setCurrentStep] = useState<number>(1);
   const [showConfirmModal, setShowConfirmModal] = useState<boolean>(false);
 
-  // Queries para selects
   const { data: materiasData, isLoading: isLoadingMaterias } = GetMaterias({
     enabled: true,
   });
-
-  console.log("Materias data:", materiasData);
 
   const materias = materiasData
     ? [{ id_curso: 0, titulo: "Seleccionar" }, ...materiasData]
@@ -88,11 +93,11 @@ export const RegistroVigenciasDialog: React.FC<VigenciaDialogProps> = ({
   const { data: tutoresData, isLoading: isLoadingTutores } = GetTutores({
     enabled: true,
   });
+
   const tutores = tutoresData
     ? [{ id: 0, nombre: "Selecciona un tutor" }, ...tutoresData]
     : [{ id: 0, nombre: "Selecciona un tutor" }];
 
-  // Form setup
   const {
     control,
     handleSubmit,
@@ -100,17 +105,26 @@ export const RegistroVigenciasDialog: React.FC<VigenciaDialogProps> = ({
     reset,
     trigger,
     getValues,
+    setValue,
+    setError,
   } = useForm<RegistroVigenciaFormData>({
     resolver: zodResolver(
       RegistroVigenciaFormSchema(
-        materias.map((m: { id_curso: number; titulo: string }) => m.id_curso).filter((id: number) => id !== 0),
-        tutores.map((t: { id: number; nombre: string }) => t.id).filter((id: number) => id !== 0),
+        materias
+          .map((m: { id_curso: number; titulo: string }) => m.id_curso)
+          .filter((id: number) => id !== 0),
+        tutores
+          .map((t: { id: number; nombre: string }) => t.id)
+          .filter((id: number) => id !== 0),
         tipoGrupoOptions.map((tg) => tg.id)
       )
-    ),
-    defaultValues,
+    ) as any,
+    defaultValues: getDefaultValues(),
     mode: "onTouched",
   });
+
+  const nombreVigencia = useWatch({ control, name: "nombreVigencia" });
+  const cantidadGrupos = useWatch({ control, name: "cantidadGrupos" }) || 1;
 
   // Sync con prop isOpen
   useEffect(() => {
@@ -128,16 +142,26 @@ export const RegistroVigenciasDialog: React.FC<VigenciaDialogProps> = ({
   useEffect(() => {
     if (open && isSuccess && vigenciaData) {
       setIsEditMode(true);
+      const defaults = getDefaultValues();
       reset({
-        ...defaultValues,
-        ...vigenciaData,
+        ...defaults,
+        idMateria: vigenciaData.idMateria ?? 0,
+        nombreVigencia: vigenciaData.nombre ?? "",
+        fechaInicio: vigenciaData.fechaInicio || defaults.fechaInicio,
+        fechaFin: vigenciaData.fechaFin || defaults.fechaFin,
+        fechaLimiteCarga: vigenciaData.fechaProrroga || defaults.fechaLimiteCarga,
+        grupos: [
+          {
+            nombre: vigenciaData.nombre ? `${vigenciaData.nombre} G1` : "",
+            tutor: vigenciaData.tutor ?? 0,
+          },
+        ],
       });
     }
   }, [vigenciaData, isSuccess, reset, open]);
 
-  // Cierre del diálogo
   const handleClose = () => {
-    reset(defaultValues);
+    reset(getDefaultValues());
     setIsEditMode(false);
     setOpen(false);
     setCurrentStep(1);
@@ -145,20 +169,71 @@ export const RegistroVigenciasDialog: React.FC<VigenciaDialogProps> = ({
     close(false);
   };
 
-  // Navegación entre pasos
+  // Paso 1 -> Paso 2: validar vigencia y sincronizar array de grupos
   const handleNextStep1 = async () => {
     const isValid = await trigger([
       "idMateria",
+      "nombreVigencia",
+      "tipoVigencia",
+      "cantidadGrupos",
       "fechaInicio",
       "fechaFin",
-      "nombreGrupo",
-      "descripcionGrupo",
-      "tipoGrupo",
-      "tutor",
+      "fechaLimiteCarga",
     ]);
+
+    if (!isValid) return;
+
+    const { nombreVigencia: nombreBase, cantidadGrupos: count, grupos: currentGrupos } =
+      getValues();
+    const baseName = nombreBase.trim();
+
+    const nextGrupos = Array.from({ length: Math.max(1, count) }, (_, idx) => {
+      const existing = currentGrupos[idx];
+      return {
+        nombre: existing?.nombre?.trim()
+          ? existing.nombre
+          : `${baseName} G${idx + 1}`,
+        tutor: existing?.tutor ?? 0,
+      };
+    });
+
+    setValue("grupos", nextGrupos);
+    setCurrentStep(2);
+  };
+
+  // Paso 2 -> Paso 3: validar nombres de grupos
+  const handleNextStep2 = async () => {
+    const isValid = await trigger("grupos");
     if (isValid) {
-      setCurrentStep(2);
+      setCurrentStep(3);
     }
+  };
+
+  // Paso 3 -> Paso 4: validar que cada grupo tenga tutor y preseleccionar grupos en clases
+  const handleNextStep3 = async () => {
+    const { grupos, clases, fechaInicio } = getValues();
+    let hasTutorError = false;
+
+    grupos.forEach((g, idx) => {
+      if (!g.tutor || g.tutor === 0) {
+        setError(`grupos.${idx}.tutor`, {
+          type: "manual",
+          message: "Seleccionar Tutor",
+        });
+        hasTutorError = true;
+      }
+    });
+
+    if (hasTutorError) return;
+
+    const groupNames = grupos.map((g) => g.nombre);
+    const updatedClases = clases.map((c) => ({
+      ...c,
+      fecha: c.fecha || fechaInicio || dayjs().format("YYYY-MM-DD"),
+      grupos: c.grupos && c.grupos.length > 0 ? c.grupos : groupNames,
+    }));
+    setValue("clases", updatedClases);
+    setCurrentStep(4);
   };
 
   const handleStepClick = (stepId: number) => {
@@ -174,12 +249,11 @@ export const RegistroVigenciasDialog: React.FC<VigenciaDialogProps> = ({
     }
   };
 
-  // Mutación de guardado
   const createMutation = useMutation({
     mutationFn: PostRegistrarVigencia,
     onSuccess: () => {
       showNotification("Vigencia registrada correctamente", "success");
-      reset(defaultValues);
+      reset(getDefaultValues());
       setLoading(false);
       setShowConfirmModal(false);
       setOpen(false);
@@ -188,7 +262,8 @@ export const RegistroVigenciasDialog: React.FC<VigenciaDialogProps> = ({
     onError: (error: unknown) => {
       const err = error as { response?: { data?: { message?: string } } };
       showNotification(
-        err?.response?.data?.message ?? "Ocurrió un error inesperado al registrar la vigencia",
+        err?.response?.data?.message ??
+          "Ocurrió un error inesperado al registrar la vigencia",
         "error"
       );
       setLoading(false);
@@ -199,46 +274,35 @@ export const RegistroVigenciasDialog: React.FC<VigenciaDialogProps> = ({
   const onSubmit = async () => {
     setLoading(true);
     const data = getValues();
+    const firstGroup = data.grupos[0];
+    const firstClass = data.modoClases === "ahora" ? data.clases[0] : undefined;
+
     const payload: VigenciaPayload = {
-      // Paso 1: Vigencia y Grupo
       idMateria: data.idMateria,
-      nombre: data.nombreGrupo,
-      descripcionGrupo: data.descripcionGrupo || "",
+      nombre: firstGroup?.nombre || data.nombreVigencia,
+      descripcionGrupo: "",
       fechaInicio: data.fechaInicio,
       fechaFin: data.fechaFin,
-      tipoGrupo: data.tipoGrupo.toString(),
-      tutor: data.tutor,
-
-      // Paso 2: Clases
-      planEstudio: data.planEstudio,
-      servicio: data.servicio,
-      tituloClase: data.tituloClase,
-      linkAdmin: data.linkAdmin,
-      linkTutoria: data.linkTutoria,
-      descripcionClase: data.descripcionClase,
-      tipoClase: data.tipoClase,
-      materiaClase: data.materiaClase,
-      gruposSeleccionados: data.gruposSeleccionados,
-      idPlanEstudio: planEstudioSelected?.id_plan || 0
+      tipoGrupo: data.tipoVigencia.toString(),
+      tutor: firstGroup?.tutor || 0,
+      tipoVigencia: tipoGrupoOptions.find((t) => t.id === data.tipoVigencia)?.label,
+      fechaProrroga: data.fechaLimiteCarga,
+      tituloClase: firstClass?.nombre || "",
+      linkTutoria: firstClass?.enlaceTutoria || "",
+      descripcionClase: firstClass?.descripcion || "",
+      gruposSeleccionados: firstClass?.grupos || [],
+      idPlanEstudio: planEstudioSelected?.id_plan || 0,
     };
     createMutation.mutate(payload);
   };
 
-  const getStepTitle = () => {
-    switch (currentStep) {
-      case 1:
-        return isEditMode ? "Editar Vigencia" : "Nueva Vigencia";
-      case 2:
-        return "Configurar Clases";
-      default:
-        return "Nueva Vigencia";
-    }
-  };
-
-  const handleImportExcel = (data: any) => {
-    // showNotification("Carga desde archivo Excel seleccionada", "info");
+  const handleImportExcel = (data: any[]) => {
     console.log("Datos importados desde Excel:", data);
   };
+
+  const subtitleText = `${
+    nombreVigencia?.trim() || "Sin nombre"
+  } · ${cantidadGrupos} ${cantidadGrupos === 1 ? "grupo" : "grupos"}`;
 
   return (
     <>
@@ -247,54 +311,72 @@ export const RegistroVigenciasDialog: React.FC<VigenciaDialogProps> = ({
         onClose={handleClose}
         sxProps={{
           margin: "12px",
-          width: "560px",
+          width: "640px",
           maxWidth: "95vw",
-          borderRadius: "20px",
+          borderRadius: "16px",
           backgroundColor: "#FFFFFF",
         }}
       >
         <DialogContent
           sx={{
             backgroundColor: "#FFFFFF",
-            padding: { xs: "20px", sm: "28px" },
-            maxHeight: "85vh",
-            overflowY: "auto",
+            padding: 0,
+            maxHeight: "88vh",
+            display: "flex",
+            flexDirection: "column",
+            overflow: "hidden",
           }}
         >
-          {/* Header Superior con Título y Botón Cerrar */}
+          {/* Header Superior con Título, Subtítulo y Botón Cerrar */}
           <Box
             sx={{
               display: "flex",
               justifyContent: "space-between",
-              alignItems: "center",
-              mb: 1.5,
+              alignItems: "flex-start",
+              px: { xs: 2.5, sm: 3.5 },
+              pt: 2.5,
+              pb: 1.75,
             }}
           >
-            <Typography
-              variant="h6"
-              sx={{
-                fontWeight: 700,
-                color: "#111827",
-                fontSize: "1.25rem",
-                letterSpacing: "-0.2px",
-              }}
-            >
-              {getStepTitle()}
-            </Typography>
+            <Box>
+              <Typography
+                variant="h6"
+                sx={{
+                  fontWeight: 700,
+                  color: "#111827",
+                  fontSize: "1.12rem",
+                  lineHeight: 1.25,
+                }}
+              >
+                {isEditMode ? "Editar vigencia" : "Nueva vigencia"}
+              </Typography>
+              <Typography
+                variant="caption"
+                sx={{
+                  color: "#6B7280",
+                  fontSize: "0.82rem",
+                  display: "block",
+                  mt: 0.25,
+                }}
+              >
+                {subtitleText}
+              </Typography>
+            </Box>
+
             <IconButton
               onClick={handleClose}
               size="small"
               aria-label="Cerrar diálogo"
               sx={{
-                color: "#9CA3AF",
-                "&:hover": { color: "#374151", backgroundColor: "#F3F4F6" },
+                color: "#6B7280",
+                "&:hover": { color: "#111827", backgroundColor: "#F3F4F6" },
               }}
             >
               <CloseIcon fontSize="small" />
             </IconButton>
           </Box>
 
-          <Divider sx={{ mb: 2.5, borderColor: "#F3F4F6" }} />
+          <Divider sx={{ borderColor: "#F3F4F6" }} />
 
           {/* Stepper Header Bar */}
           <VigenciasStepper
@@ -303,43 +385,67 @@ export const RegistroVigenciasDialog: React.FC<VigenciaDialogProps> = ({
             onStepClick={handleStepClick}
           />
 
-          {/* Banner Importar desde Excel */}
-          {
-            currentStep === 1 && (
-              <ImportExcelBanner onDataLoaded={handleImportExcel} />
-            )
-          }
+          {/* Contenido Scrolleable */}
+          <Box
+            sx={{
+              px: { xs: 2.5, sm: 3.5 },
+              py: 2.5,
+              overflowY: "auto",
+              flex: 1,
+            }}
+          >
+            {currentStep === 1 && (
+              <>
+                <ImportExcelBanner onDataLoaded={handleImportExcel} />
+                <Step1Vigencia
+                  control={control}
+                  errors={errors}
+                  materias={materias}
+                  isLoadingMaterias={isLoadingMaterias}
+                  onNext={handleNextStep1}
+                  onCancel={handleClose}
+                />
+              </>
+            )}
 
-          {/* PASO 1: VIGENCIA + GRUPO */}
-          {currentStep === 1 && (
-            <Step1Vigencia
-              control={control}
-              errors={errors}
-              materias={materias}
-              isLoadingMaterias={isLoadingMaterias}
-              tutores={tutores}
-              isLoadingTutores={isLoadingTutores}
-              onNext={handleNextStep1}
-              onCancel={handleClose}
-            />
-          )}
+            {currentStep === 2 && (
+              <Step2Grupos
+                control={control}
+                errors={errors}
+                onNext={handleNextStep2}
+                onBack={() => setCurrentStep(1)}
+                onCancel={handleClose}
+              />
+            )}
 
-          {/* PASO 2: CLASES */}
-          {currentStep === 2 && (
-            <Step3Clases
-              control={control}
-              materias={materias.filter((m) => m.id_curso !== 0)}
-              isLoadingMaterias={isLoadingMaterias}
-              loading={loading}
-              onSubmit={handleSubmit(handleOpenConfirm)}
-              onCancel={handleClose}
-              onBack={() => setCurrentStep(1)}
-            />
-          )}
+            {currentStep === 3 && (
+              <Step3Tutores
+                control={control}
+                errors={errors}
+                setValue={setValue}
+                tutores={tutores}
+                isLoadingTutores={isLoadingTutores}
+                onNext={handleNextStep3}
+                onBack={() => setCurrentStep(2)}
+                onCancel={handleClose}
+              />
+            )}
+
+            {currentStep === 4 && (
+              <Step4Clases
+                control={control}
+                setValue={setValue}
+                loading={loading}
+                onSubmit={handleSubmit(handleOpenConfirm)}
+                onCancel={handleClose}
+                onBack={() => setCurrentStep(3)}
+              />
+            )}
+          </Box>
         </DialogContent>
       </Dialog>
 
-      {/* Modal de Confirmación de Guardado (Imagen 4) */}
+      {/* Modal de Confirmación de Guardado */}
       <ConfirmarGuardarDialog
         open={showConfirmModal}
         loading={loading}

@@ -133,7 +133,7 @@ export const UsuariosTable: React.FC<UsuariosTableProps> = ({ filters, onVer, on
     <Box
       sx={{
         display: "inline-block",
-        backgroundColor: "#F9FAFB",
+        backgroundColor: "background.default",
         border: "1px solid #E5E7EB",
         borderLeft: `3px solid ${ROL_BORDER_COLORS[rol]}`,
         color: "#374151",
@@ -164,7 +164,7 @@ export const UsuariosTable: React.FC<UsuariosTableProps> = ({ filters, onVer, on
         }}
       >
         <Table sx={{ minWidth: 900 }}>
-          <TableHead sx={{ backgroundColor: "#F9FAFB" }}>
+          <TableHead sx={{ backgroundColor: "background.default" }}>
             <TableRow>
               <TableCell sx={{ color: "#6B7280", fontWeight: 700, fontSize: "0.7rem", letterSpacing: "0.5px", pl: 3 }}>
                 NOMBRE
@@ -204,7 +204,7 @@ export const UsuariosTable: React.FC<UsuariosTableProps> = ({ filters, onVer, on
                 sx={{
                   borderLeft: `4px solid ${ROL_BORDER_COLORS[row.rolPrincipal]}`,
                   transition: "background-color 0.15s ease",
-                  "&:hover": { backgroundColor: "#F9FAFB" },
+                  "&:hover": { backgroundColor: "background.default" },
                   "&:hover .action-icons": {
                     opacity: 1,
                     visibility: "visible",
@@ -402,7 +402,7 @@ export const UsuariosTable: React.FC<UsuariosTableProps> = ({ filters, onVer, on
                           color: "#374151",
                           borderColor: "#D1D5DB",
                           borderRadius: "6px",
-                          "&:hover": { borderColor: "#9CA3AF", backgroundColor: "#F9FAFB" },
+                          "&:hover": { borderColor: "#9CA3AF", backgroundColor: "background.default" },
                         }}
                       >
                         Ir
@@ -426,7 +426,7 @@ export const UsuariosTable: React.FC<UsuariosTableProps> = ({ filters, onVer, on
                           fontWeight: 600,
                           py: 0.4,
                           px: 1.5,
-                          "&:hover": { borderColor: "#9CA3AF", backgroundColor: "#F9FAFB" },
+                          "&:hover": { borderColor: "#9CA3AF", backgroundColor: "background.default" },
                           "&:disabled": { borderColor: "#E5E7EB", color: "#D1D5DB" },
                         }}
                       >
@@ -448,7 +448,7 @@ export const UsuariosTable: React.FC<UsuariosTableProps> = ({ filters, onVer, on
                           fontWeight: 600,
                           py: 0.4,
                           px: 1.5,
-                          "&:hover": { borderColor: "#9CA3AF", backgroundColor: "#F9FAFB" },
+                          "&:hover": { borderColor: "#9CA3AF", backgroundColor: "background.default" },
                         }}
                       >
                         Siguiente

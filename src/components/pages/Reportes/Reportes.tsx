@@ -75,7 +75,7 @@ export const Reportes: React.FC = () => {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
-                backgroundColor: "#F9FAFB",
+                backgroundColor: "background.default",
                 borderBottom: "1px solid #E5E7EB",
               }}
             >
@@ -286,7 +286,7 @@ export const Reportes: React.FC = () => {
               sx={{
                 p: 2,
                 px: 3,
-                backgroundColor: "#F9FAFB",
+                backgroundColor: "background.default",
                 borderBottom: "1px solid #E5E7EB",
               }}
             >
@@ -323,7 +323,7 @@ export const Reportes: React.FC = () => {
                       onChange={(e) => setMateria(e.target.value)}
                       displayEmpty
                       sx={{
-                        backgroundColor: "#F9FAFB",
+                        backgroundColor: "background.default",
                         borderRadius: "8px",
                         fontSize: "0.875rem",
                         "& .MuiOutlinedInput-notchedOutline": { borderColor: "#E5E7EB" },
@@ -345,7 +345,7 @@ export const Reportes: React.FC = () => {
                       onChange={(e) => setConvocatoria(e.target.value)}
                       displayEmpty
                       sx={{
-                        backgroundColor: "#F9FAFB",
+                        backgroundColor: "background.default",
                         borderRadius: "8px",
                         fontSize: "0.875rem",
                         "& .MuiOutlinedInput-notchedOutline": { borderColor: "#E5E7EB" },
@@ -367,7 +367,7 @@ export const Reportes: React.FC = () => {
                       onChange={(e) => setVigencia(e.target.value)}
                       displayEmpty
                       sx={{
-                        backgroundColor: "#F9FAFB",
+                        backgroundColor: "background.default",
                         borderRadius: "8px",
                         fontSize: "0.875rem",
                         "& .MuiOutlinedInput-notchedOutline": { borderColor: "#E5E7EB" },
@@ -406,7 +406,7 @@ export const Reportes: React.FC = () => {
                         borderRadius: "8px",
                         fontWeight: 500,
                         height: "40px",
-                        "&:hover": { borderColor: "#D1D5DB", backgroundColor: "#F9FAFB" },
+                        "&:hover": { borderColor: "#D1D5DB", backgroundColor: "background.default" },
                       }}
                     >
                       Descargar Reporte

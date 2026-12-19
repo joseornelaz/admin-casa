@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Paper,
   Box,
@@ -13,6 +14,10 @@ import {
   Tooltip,
   Checkbox,
   LinearProgress,
+  Menu,
+  MenuItem,
+  ListItemIcon,
+  ListItemText,
   type SxProps,
   type Theme,
 } from '@mui/material';
@@ -22,7 +27,9 @@ import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
+import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
+import MoreHorizIcon from '@mui/icons-material/MoreHoriz';
 import AddIcon from '@mui/icons-material/Add';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
@@ -33,7 +40,6 @@ import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined';
 import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutline';
 import QuizOutlinedIcon from '@mui/icons-material/QuizOutlined';
 import CloudUploadOutlinedIcon from '@mui/icons-material/CloudUploadOutlined';
-import CloudQueueIcon from '@mui/icons-material/CloudQueue';
 import TrackChangesOutlinedIcon from '@mui/icons-material/TrackChangesOutlined';
 import PlayCircleOutlineIcon from '@mui/icons-material/PlayCircleOutline';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
@@ -43,12 +49,12 @@ import { AgregarElementoDialog } from '../Dialogs/AgregarElementoDialog/AgregarE
 import { AgregarVideoDialog, type VideoElementoData } from '../Dialogs/AgregarVideoDialog/AgregarVideoDialog';
 import { ConfirmDialog } from '../Dialogs/ConfirmDialog/ConfirmDialog';
 import { ConfigurarPruebaCompetenciasDialog, type ConfiguracionPruebaData } from '../Dialogs/ConfigurarPruebaCompetenciasDialog/ConfigurarPruebaCompetenciasDialog';
-import type { Curso, ViewMode, ModulosResponse } from '../../../types/Cursos.interface';
+import type { Curso, ViewMode, ModulosResponse, RecursosResponse } from '../../../types/Cursos.interface';
 import { GetCursoContenido } from '../../../services/CursosService';
 import { LoadingDialog } from '../Dialogs/LoadingDialog/LoadingDialog';
-import { EditarModuloDialog } from '../Dialogs/EditarModuloDialog/EditarModuloDialog';
 import { ModuleItem } from './ModuleItem';
 import { VistaPreviaModulosRecursosDialog } from '../Dialogs/VistaPreviaModulosRecursosDialog/VistaPreviaModulosRecursosDialog';
+import { AppRoutingPaths } from '@constants';
 
 interface CourseCardProps {
   data: Curso;
@@ -59,6 +65,8 @@ interface CourseCardProps {
   onEdit?: () => void;
   onDuplicate?: () => void;
   onAddModule?: () => void;
+  onUnpublish?: () => void;
+  onDownload?: () => void;
   onAddElement?: (moduleId: string | number, elementData: any) => void;
   onConfigureInitialCompetency?: () => void;
   onConfigureFinalCompetency?: () => void;
@@ -80,14 +88,28 @@ export const CursoCard: React.FC<CourseCardProps> = ({
   onEdit,
   onDuplicate,
   onAddModule,
+  onUnpublish,
+  onDownload,
   onAddElement,
   onConfigureInitialCompetency,
   onConfigureFinalCompetency,
   onSaveCompetency
 }) => {
+  const navigate = useNavigate();
+
+  // Estado para el menú de opciones del header
+  const [menuAnchorEl, setMenuAnchorEl] = useState<null | HTMLElement>(null);
+  const isMenuOpen = Boolean(menuAnchorEl);
+
+  const handleOpenMenu = (event: React.MouseEvent<HTMLElement>) => {
+    setMenuAnchorEl(event.currentTarget);
+  };
+
+  const handleCloseMenu = () => {
+    setMenuAnchorEl(null);
+  };
   // Estado para controlar qué módulo tiene abierto el diálogo de "Agregar elemento"
   const [activeModuleForAdd, setActiveModuleForAdd] = useState<ModulosResponse | null>(null);
-  const [activeModuleForEdit, setActiveModuleForEdit] = useState<ModulosResponse | null>(null);
 
   // Estado para el diálogo de Configurar Prueba de Competencias
   const [competencyDialogType, setCompetencyDialogType] = useState<'inicial' | 'final' | null>(null);
@@ -102,6 +124,7 @@ export const CursoCard: React.FC<CourseCardProps> = ({
   const [videoToDelete, setVideoToDelete] = useState<VideoElementoData | null>(null);
   const [openPreviewDialog, setOpenPreviewDialog] = useState<boolean>(false);
   const [previewModuleId, setPreviewModuleId] = useState<number | null>(null);
+  const [previewResource, setPreviewResource] = useState<RecursosResponse | null>(null);
   const [videosAudioVisuales, setVideosAudioVisuales] = useState<VideoElementoData[]>([
     {
       id: 1,
@@ -113,7 +136,15 @@ export const CursoCard: React.FC<CourseCardProps> = ({
 
   const isMandatory = true; // Falta traer el valor real desde la API para determinar si es obligatorio o no
 
-  const [idCurso, setIdCurso] = useState<number | null>(null);
+  const [idCurso, setIdCurso] = useState<number | null>(
+    isExpanded ? (data.id_curso ?? null) : null
+  );
+
+  useEffect(() => {
+    if (isExpanded && data.id_curso) {
+      setIdCurso(data.id_curso);
+    }
+  }, [isExpanded, data.id_curso]);
 
   const { modulos, recursosPorModulo, lecciones, isSuccess, isLoading: isCursoContenidoLoading } = GetCursoContenido(idCurso ?? 0, {
       enabled: !!idCurso,
@@ -164,17 +195,26 @@ export const CursoCard: React.FC<CourseCardProps> = ({
   const handlePreviewClick = () => {
     setIdCurso(data.id_curso ?? null);
     setPreviewModuleId(null);
+    setPreviewResource(null);
     setOpenPreviewDialog(true);
   }
 
   const handleModulePreviewClick = (moduleId?: number) => {
     // setIdCurso(data.id_curso ?? null);
     setPreviewModuleId(moduleId ?? null);
+    setPreviewResource(null);
+    setOpenPreviewDialog(true);
+  }
+
+  const handleResourcePreviewClick = (resource: RecursosResponse, moduleId: number) => {
+    setPreviewModuleId(moduleId);
+    setPreviewResource(resource);
     setOpenPreviewDialog(true);
   }
 
   const handleClosePreviewClick = () => {
     setOpenPreviewDialog(false);
+    setPreviewResource(null);
   }
 
   const handleGetModuleContent = (moduleId: string | number) => {
@@ -242,11 +282,7 @@ export const CursoCard: React.FC<CourseCardProps> = ({
   };
 
   const handleEditarModulo = (module: ModulosResponse) => {
-    setActiveModuleForEdit(module);
-  };
-
-  const handleCloseEditDialog = () => {
-    setActiveModuleForEdit(null);
+    navigate(AppRoutingPaths.EDITAR_MODULO.replace(':id', String(module.id_modulo)));
   };
 
   const handleOpenCompetencyDialog = (tipo: 'inicial' | 'final') => {
@@ -382,20 +418,22 @@ export const CursoCard: React.FC<CourseCardProps> = ({
           />
           
           <Tooltip title="Vista previa" arrow placement="top">
-            <IconButton size="small" onClick={handlePreviewClick} sx={{ p: '5px', color: '#6B7280' }}>
+            <IconButton
+              size="small"
+              onClick={handlePreviewClick}
+              sx={{
+                width: '32px',
+                height: '32px',
+                border: '1px solid #E5E7EB',
+                borderRadius: '8px',
+                color: '#6B7280',
+                '&:hover': {
+                  backgroundColor: 'background.default',
+                  borderColor: '#D1D5DB',
+                },
+              }}
+            >
               <VisibilityOutlinedIcon sx={{ fontSize: 18 }} />
-            </IconButton>
-          </Tooltip>
-
-          <Tooltip title="Descargar" arrow placement="top">
-            <IconButton size="small" sx={{ p: '5px', color: '#6B7280' }}>
-              <FileDownloadOutlinedIcon sx={{ fontSize: 18 }} />
-            </IconButton>
-          </Tooltip>
-
-          <Tooltip title="Sincronizar" arrow placement="top">
-            <IconButton size="small" sx={{ p: '5px', color: '#16A34A' }}>
-              <CloudQueueIcon sx={{ fontSize: 18 }} />
             </IconButton>
           </Tooltip>
 
@@ -404,30 +442,130 @@ export const CursoCard: React.FC<CourseCardProps> = ({
             size="small"
             startIcon={<EditOutlinedIcon sx={{ fontSize: 16 }} />}
             onClick={onEdit}
-            sx={{ background: 'transparent', borderColor: '#E5E7EB', color: '#6B7280', textTransform: 'none', borderRadius: '8px', height: '32px', fontSize: '0.8rem', px: 1.5 }}
+            sx={{
+              background: 'transparent',
+              borderColor: '#E5E7EB',
+              color: '#6B7280',
+              textTransform: 'none',
+              borderRadius: '8px',
+              height: '32px',
+              fontSize: '0.8rem',
+              px: 1.5,
+              '&:hover': {
+                backgroundColor: 'background.default',
+                borderColor: '#D1D5DB',
+              },
+            }}
           >
             Editar
           </Button>
 
-          <Button
-            variant="outlined"
+          <IconButton
             size="small"
-            startIcon={<AddIcon sx={{ fontSize: 16 }} />}
-            onClick={onAddModule}
-            sx={{ background: 'transparent', borderColor: '#E5E7EB', color: '#6B7280', textTransform: 'none', borderRadius: '8px', height: '32px', fontSize: '0.8rem', px: 1.5 }}
+            onClick={handleOpenMenu}
+            aria-label="Más opciones"
+            aria-controls={isMenuOpen ? 'curso-header-menu' : undefined}
+            aria-haspopup="true"
+            aria-expanded={isMenuOpen ? 'true' : undefined}
+            sx={{
+              width: '32px',
+              height: '32px',
+              borderRadius: '8px',
+              color: '#4B5563',
+              backgroundColor: isMenuOpen ? '#F3F4F6' : 'transparent',
+              '&:hover': {
+                backgroundColor: '#F3F4F6',
+              },
+            }}
           >
-            Agregar módulo
-          </Button>
+            <MoreHorizIcon sx={{ fontSize: 18 }} />
+          </IconButton>
 
-          <Button
-            variant="outlined"
-            size="small"
-            startIcon={<ContentCopyOutlinedIcon sx={{ fontSize: 16 }} />}
-            onClick={onDuplicate}
-            sx={{ background: 'transparent', borderColor: '#E5E7EB', color: '#6B7280', textTransform: 'none', borderRadius: '8px', height: '32px', fontSize: '0.8rem', px: 1.5 }}
+          <Menu
+            id="curso-header-menu"
+            anchorEl={menuAnchorEl}
+            open={isMenuOpen}
+            onClose={handleCloseMenu}
+            anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+            transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+            slotProps={{
+              paper: {
+                elevation: 0,
+                sx: {
+                  mt: 1,
+                  minWidth: 210,
+                  borderRadius: '12px',
+                  border: '1px solid #E5E7EB',
+                  boxShadow: '0px 10px 25px -5px rgba(0, 0, 0, 0.08), 0px 4px 10px -2px rgba(0, 0, 0, 0.04)',
+                  py: 0.5,
+                },
+              },
+            }}
           >
-            Duplicar
-          </Button>
+            <MenuItem
+              onClick={() => {
+                handleCloseMenu();
+                onUnpublish?.();
+              }}
+              sx={{ py: 1, px: 2 }}
+            >
+              <ListItemIcon sx={{ minWidth: '32px !important', color: '#6B7280' }}>
+                <VisibilityOffOutlinedIcon sx={{ fontSize: 18 }} />
+              </ListItemIcon>
+              <ListItemText
+                primary="Despublicar materia"
+                slotProps={{ primary: { sx: { fontSize: '0.875rem', color: '#1F2937' } } }}
+              />
+            </MenuItem>
+
+            <MenuItem
+              onClick={() => {
+                handleCloseMenu();
+                onAddModule?.();
+              }}
+              sx={{ py: 1, px: 2 }}
+            >
+              <ListItemIcon sx={{ minWidth: '32px !important', color: '#6B7280' }}>
+                <AddIcon sx={{ fontSize: 18 }} />
+              </ListItemIcon>
+              <ListItemText
+                primary="Agregar módulo"
+                slotProps={{ primary: { sx: { fontSize: '0.875rem', color: '#1F2937' } } }}
+              />
+            </MenuItem>
+
+            <MenuItem
+              onClick={() => {
+                handleCloseMenu();
+                onDuplicate?.();
+              }}
+              sx={{ py: 1, px: 2 }}
+            >
+              <ListItemIcon sx={{ minWidth: '32px !important', color: '#6B7280' }}>
+                <ContentCopyOutlinedIcon sx={{ fontSize: 18 }} />
+              </ListItemIcon>
+              <ListItemText
+                primary="Duplicar"
+                slotProps={{ primary: { sx: { fontSize: '0.875rem', color: '#1F2937' } } }}
+              />
+            </MenuItem>
+
+            <MenuItem
+              onClick={() => {
+                handleCloseMenu();
+                onDownload?.();
+              }}
+              sx={{ py: 1, px: 2 }}
+            >
+              <ListItemIcon sx={{ minWidth: '32px !important', color: '#6B7280' }}>
+                <FileDownloadOutlinedIcon sx={{ fontSize: 18 }} />
+              </ListItemIcon>
+              <ListItemText
+                primary="Descargar"
+                slotProps={{ primary: { sx: { fontSize: '0.875rem', color: '#1F2937' } } }}
+              />
+            </MenuItem>
+          </Menu>
         </Stack>
       </Box>
     </>
@@ -556,7 +694,7 @@ export const CursoCard: React.FC<CourseCardProps> = ({
                   backgroundColor: '#FFFFFF',
                   boxShadow: 'none',
                   '&:hover': {
-                    backgroundColor: '#F9FAFB',
+                    backgroundColor: 'background.default',
                     borderColor: '#D1D5DB',
                   },
                 }}
@@ -626,7 +764,7 @@ export const CursoCard: React.FC<CourseCardProps> = ({
                   backgroundColor: '#FFFFFF',
                   boxShadow: 'none',
                   '&:hover': {
-                    backgroundColor: '#F9FAFB',
+                    backgroundColor: 'background.default',
                     borderColor: '#D1D5DB',
                   },
                 }}
@@ -748,7 +886,7 @@ export const CursoCard: React.FC<CourseCardProps> = ({
                     display: 'flex', 
                     justifyContent: 'space-between', 
                     alignItems: 'center',
-                    borderTop: '1px solid #F9FAFB',
+                    borderTop: '1px solid #F4F3F0',
                     background: 'rgb(249, 248, 246)'
                   }}
                 >
@@ -812,6 +950,7 @@ export const CursoCard: React.FC<CourseCardProps> = ({
                                 title={item.titulo}
                                 item={item}
                                 moduloId={module.id_modulo}
+                                onView={handleResourcePreviewClick}
                               />
                             ))}
                           </Stack>
@@ -873,7 +1012,7 @@ export const CursoCard: React.FC<CourseCardProps> = ({
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
-                borderTop: '1px solid #F9FAFB',
+                borderTop: '1px solid #F4F3F0',
                 background: 'rgb(249, 248, 246)',
               }}
             >
@@ -1010,11 +1149,6 @@ export const CursoCard: React.FC<CourseCardProps> = ({
         onSave={handleSaveElement}
         modulo={activeModuleForAdd}
       />
-      <EditarModuloDialog
-        open={Boolean(activeModuleForEdit)}
-        modulo={activeModuleForEdit}
-        onClose={handleCloseEditDialog}
-      />
       <ConfigurarPruebaCompetenciasDialog
         open={Boolean(competencyDialogType)}
         tipoPrueba={competencyDialogType}
@@ -1044,8 +1178,9 @@ export const CursoCard: React.FC<CourseCardProps> = ({
         cursoData={data}
         modulosData={modulos}
         recursosData={recursosPorModulo}
-        type={previewModuleId === null ? 'curso' : 'modulo'}
+        type={previewResource ? 'recurso' : previewModuleId === null ? 'curso' : 'modulo'}
         initialModuleId={previewModuleId}
+        initialResource={previewResource}
         isLoading={isCursoContenidoLoading}
       />
       <LoadingDialog isOpen={isCursoContenidoLoading && !openPreviewDialog} />
@@ -1147,7 +1282,7 @@ export const CursoCard: React.FC<CourseCardProps> = ({
             <Chip label={`${data.publishedCount} publicados`} size="small" variant="outlined" sx={{ borderColor: '#BBF7D0', color: '#16A34A', backgroundColor: '#F0FDF4', fontSize: '0.75rem', fontWeight: 600, borderRadius: '12px', height: '24px' }} />
           )}
           {data.draftCount !== undefined && (
-            <Chip label={`${data.draftCount} borrador`} size="small" variant="outlined" sx={{ borderColor: '#E5E7EB', color: '#6B7280', backgroundColor: '#F9FAFB', fontSize: '0.75rem', fontWeight: 500, borderRadius: '12px', height: '24px' }} />
+            <Chip label={`${data.draftCount} borrador`} size="small" variant="outlined" sx={{ borderColor: '#E5E7EB', color: '#6B7280', backgroundColor: 'background.default', fontSize: '0.75rem', fontWeight: 500, borderRadius: '12px', height: '24px' }} />
           )}
           {data.unpublishedCount !== undefined && (
             <Chip label={`${data.unpublishedCount} sin publicar`} size="small" variant="outlined" sx={{ borderColor: '#FECDD3', color: '#E11D48', backgroundColor: '#FFF1F2', fontSize: '0.75rem', fontWeight: 500, borderRadius: '12px', height: '24px' }} />
@@ -1168,7 +1303,7 @@ export const CursoCard: React.FC<CourseCardProps> = ({
               size="small"
               startIcon={<EditOutlinedIcon sx={{ fontSize: 16 }} />}
               onClick={onEdit}
-              sx={{ borderColor: '#E5E7EB', color: '#6B7280', textTransform: 'none', borderRadius: '10px', px: 1.5, height: '32px', fontSize: '0.8rem', fontWeight: 500, '&:hover': { borderColor: '#D1D5DB', backgroundColor: '#F9FAFB' } }}
+              sx={{ borderColor: '#E5E7EB', color: '#6B7280', textTransform: 'none', borderRadius: '10px', px: 1.5, height: '32px', fontSize: '0.8rem', fontWeight: 500, '&:hover': { borderColor: '#D1D5DB', backgroundColor: 'background.default' } }}
             >
               Editar
             </Button>
@@ -1178,7 +1313,7 @@ export const CursoCard: React.FC<CourseCardProps> = ({
               size="small"
               endIcon={<ChevronRightIcon sx={{ fontSize: 16 }} />}
               onClick={handleViewClick}
-              sx={{ borderColor: '#E5E7EB', color: '#4B5563', textTransform: 'none', borderRadius: '10px', px: 1.5, height: '32px', fontSize: '0.8rem', fontWeight: 500, '&:hover': { borderColor: '#D1D5DB', backgroundColor: '#F9FAFB' } }}
+              sx={{ borderColor: '#E5E7EB', color: '#4B5563', textTransform: 'none', borderRadius: '10px', px: 1.5, height: '32px', fontSize: '0.8rem', fontWeight: 500, '&:hover': { borderColor: '#D1D5DB', backgroundColor: 'background.default' } }}
             >
               Ver curso
             </Button>
@@ -1279,8 +1414,9 @@ export const CursoCard: React.FC<CourseCardProps> = ({
         cursoData={data}
         modulosData={modulos}
         recursosData={recursosPorModulo}
-        type={previewModuleId === null ? 'curso' : 'modulo'}
+        type={previewResource ? 'recurso' : previewModuleId === null ? 'curso' : 'modulo'}
         initialModuleId={previewModuleId}
+        initialResource={previewResource}
         isLoading={isCursoContenidoLoading}
       />
       </Paper>

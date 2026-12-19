@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useMemo, useCallback } from "react";
 import { createTheme, ThemeProvider } from "@mui/material/styles";
 import type { Theme } from "@mui/material/styles";
+import type {} from "@mui/x-date-pickers/themeAugmentation";
 import CssBaseline from "@mui/material/CssBaseline";
 
 export type ThemeMode = "light" | "dark";
@@ -18,6 +19,14 @@ export const THEME_STORAGE_KEY = "themeMode";
 export const baseTheme = createTheme({
   palette: {
     mode: "light",
+    background: {
+      default: "#F4F3F0",
+      paper: "#FFFFFF",
+    },
+    border: {
+      main: "#E5E7EB",
+      light: "#EEECEA",
+    },
     primary: {
       main: "#30394a",
       50: "#f6f7f9",
@@ -60,10 +69,10 @@ export const baseTheme = createTheme({
     white: {
       main: "#ffffff",
       contrastText: "#000000",
-    },
+    }
   },
   typography: {
-    fontFamily: "Roboto, Arial, sans-serif",
+    fontFamily: "'Plus Jakarta Sans', Roboto, Arial, sans-serif",
     h1: {
       fontWeight: 700,
       fontSize: "40px",
@@ -139,7 +148,8 @@ export const baseTheme = createTheme({
     MuiCssBaseline: {
       styleOverrides: (theme) => ({
         body: {
-          backgroundColor: theme.palette.primary[100],
+          backgroundColor: theme.palette.background.default
+          // theme.palette.primary[100],
         },
       }),
     },
@@ -151,17 +161,20 @@ export const baseTheme = createTheme({
             backgroundColor: "#2e2e2c",
           },
         },
-        outlined: {
-          backgroundColor: "#EFF0F6",
-          borderColor: "#D3D9E4",
+        outlined: ({ theme }) => ({
+          backgroundColor: "#FFFFFF",
+          borderColor: theme.palette.border.main,
+          // height: "30px",
+          
           "&:hover": {
-            backgroundColor: "#E5E7F0",
-            borderColor: "#C5CCDA",
+            backgroundColor: "#F4F3F0",
+            color: "#56554F",
           },
-        },
+        }),
         root: {
           textTransform: "none",
-          height: "40px",
+          height: "30px",
+          borderRadius: "8px",
         },
         containedWarning: {
           color: "#fff",
@@ -172,6 +185,25 @@ export const baseTheme = createTheme({
       styleOverrides: {
         root: {
           height: "40px",
+        },
+      },
+    },
+    MuiAutocomplete: {
+      styleOverrides: {
+        root: {
+          "& .MuiOutlinedInput-root": {
+            minHeight: "42px",
+            height: "42px",
+            paddingTop: "0px",
+            paddingBottom: "0px",
+            display: "flex",
+            alignItems: "center",
+          },
+          "& .MuiOutlinedInput-root .MuiAutocomplete-input": {
+            height: "42px",
+            padding: "0 4px",
+            boxSizing: "border-box",
+          },
         },
       },
     },
@@ -214,6 +246,21 @@ export const baseTheme = createTheme({
         },
       },
     },
+    MuiOutlinedInput: {
+      styleOverrides: {
+        root: {
+          borderRadius: "10px",
+        },
+      },
+    },
+    MuiPickersOutlinedInput: {
+      styleOverrides: {
+        root: {
+          borderRadius: "10px",
+          height: "40px",
+        },
+      },
+    },
     MuiTextField: {
       defaultProps: {
         variant: "outlined",
@@ -247,10 +294,10 @@ export const baseTheme = createTheme({
     MuiDivider: {
       styleOverrides: {
         root: ({ theme }) => ({
-          marginTop: "16px",
-          marginBottom: "16px",
+          marginTop: "0px",
+          marginBottom: "0px",
           "&::before, &::after": {
-            borderColor: theme.palette.primary.main,
+            borderColor: theme.palette.border.main,
           },
         }),
       },
@@ -316,7 +363,7 @@ export const createHeaderSidenavTheme = (mode: ThemeMode): Theme => {
       disabled: baseTheme.palette.disabled,
       grey: baseTheme.palette.grey,
       background: {
-        default: isDark ? "#0B0C0E" : "#F9FAFB",
+        default: isDark ? "#0B0C0E" : "#F4F3F0",
         paper: isDark ? "#111315" : "#FFFFFF",
       },
       text: {

@@ -62,7 +62,7 @@ export const GrupoTutorias: React.FC = () => {
             alignItems: "center",
             justifyContent: "space-between",
             p: 2,
-            backgroundColor: "#F9FAFB",
+            backgroundColor: "background.default",
             cursor: "pointer",
             userSelect: "none",
           }}
@@ -227,7 +227,7 @@ export const GrupoTutorias: React.FC = () => {
                       fontWeight: 600,
                       px: 2.5,
                       py: 0.8,
-                      "&:hover": { backgroundColor: "#F9FAFB", borderColor: "#D1D5DB" },
+                      "&:hover": { backgroundColor: "background.default", borderColor: "#D1D5DB" },
                     }}
                   >
                     Subir archivo
@@ -304,7 +304,7 @@ export const GrupoTutorias: React.FC = () => {
             alignItems: "center",
             justifyContent: "space-between",
             p: 2,
-            backgroundColor: "#F9FAFB",
+            backgroundColor: "background.default",
             cursor: "pointer",
             userSelect: "none",
           }}

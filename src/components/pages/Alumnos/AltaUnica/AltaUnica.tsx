@@ -136,7 +136,7 @@ export const AltaUnica: React.FC = () => {
                 px: 2,
                 py: 0.8,
                 "&:hover": {
-                  backgroundColor: "#F9FAFB",
+                  backgroundColor: "background.default",
                   borderColor: "#9CA3AF",
                 },
               }}
@@ -192,9 +192,9 @@ export const AltaUnica: React.FC = () => {
             justifyContent: "space-between",
             cursor: "pointer",
             borderRight: "1px solid #E5E7EB",
-            backgroundColor: selectedFilter === "Interesado" ? "#F9FAFB" : "transparent",
+            backgroundColor: selectedFilter === "Interesado" ? "#F4F3F0" : "transparent",
             transition: "background-color 0.15s ease",
-            "&:hover": { backgroundColor: "#F9FAFB" },
+            "&:hover": { backgroundColor: "background.default" },
           }}
         >
           <Box sx={{ width: "100%", textAlign: "center" }}>
@@ -230,9 +230,9 @@ export const AltaUnica: React.FC = () => {
             justifyContent: "space-between",
             cursor: "pointer",
             borderRight: "1px solid #E5E7EB",
-            backgroundColor: selectedFilter === "Elegible" ? "#F9FAFB" : "transparent",
+            backgroundColor: selectedFilter === "Elegible" ? "#F4F3F0" : "transparent",
             transition: "background-color 0.15s ease",
-            "&:hover": { backgroundColor: "#F9FAFB" },
+            "&:hover": { backgroundColor: "background.default" },
           }}
         >
           <Box sx={{ width: "100%", textAlign: "center" }}>
@@ -268,9 +268,9 @@ export const AltaUnica: React.FC = () => {
             justifyContent: "space-between",
             cursor: "pointer",
             borderRight: "1px solid #E5E7EB",
-            backgroundColor: selectedFilter === "Comprometido" ? "#F9FAFB" : "transparent",
+            backgroundColor: selectedFilter === "Comprometido" ? "#F4F3F0" : "transparent",
             transition: "background-color 0.15s ease",
-            "&:hover": { backgroundColor: "#F9FAFB" },
+            "&:hover": { backgroundColor: "background.default" },
           }}
         >
           <Box sx={{ width: "100%", textAlign: "center" }}>
@@ -305,9 +305,9 @@ export const AltaUnica: React.FC = () => {
             alignItems: "center",
             justifyContent: "center",
             cursor: "pointer",
-            backgroundColor: selectedFilter === "Rechazado" ? "#F9FAFB" : "transparent",
+            backgroundColor: selectedFilter === "Rechazado" ? "#F4F3F0" : "transparent",
             transition: "background-color 0.15s ease",
-            "&:hover": { backgroundColor: "#F9FAFB" },
+            "&:hover": { backgroundColor: "background.default" },
           }}
         >
           <Box sx={{ textAlign: "center" }}>
@@ -354,7 +354,7 @@ export const AltaUnica: React.FC = () => {
                 flex: 1,
                 display: "flex",
                 alignItems: "center",
-                backgroundColor: "#F9FAFB",
+                backgroundColor: "background.default",
                 borderRadius: "10px",
                 px: 2,
                 py: 0.8,

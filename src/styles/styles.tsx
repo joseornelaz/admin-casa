@@ -149,7 +149,7 @@ export const secondaryButtonSx = {
   fontWeight: 600,
   fontSize: "0.9rem",
   "&:hover": {
-    backgroundColor: "#F9FAFB",
+    backgroundColor: "background.default",
     borderColor: "#D1D5DB",
   },
 } as const;
